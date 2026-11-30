@@ -1,0 +1,220 @@
+// The globe behind the dark sections of the page.
+// It is the logo in three dimensions: one half lit, the other half dark with
+// lines of longitude and latitude, and a gold point beside it. A fragment
+// shader draws it on one WebGL canvas fixed to the window; nothing is loaded
+// from an image. It turns as the visitor scrolls, and by the last section the
+// light has come round to the dark half.
+// No libraries. If WebGL is missing, the canvas is removed and the page keeps
+// its plain dark background.
+(() => {
+  const canvas = document.getElementById('globe');
+  if (!canvas) return;
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  if (!gl || !gl.getExtension('OES_standard_derivatives')) { canvas.remove(); return; }
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Where the globe sits for each section: [x, y, radius, strength, light].
+  // x and y are fractions of the window, radius is a fraction of its height,
+  // strength fades it into the background, and light picks where the sun is:
+  // 0 is half lit (the logo), 1 puts the sun behind the globe so only a thin
+  // bright edge and the grid lines show, 2 lights nearly all of it.
+  // The globe is on screen the whole way down. It starts half lit under the
+  // headline, turns its dark side to the page so text stays readable on top
+  // of it, and is fully lit by the last section.
+  const POSES = {
+    top:         { wide: [0.50, 1.52, 0.84, 1.00, 0], narrow: [0.5, 1.23, 0.46, 1.00, 0] },
+    everywhere:  { wide: [0.50, 1.60, 0.90, 0.85, 1], narrow: [0.5, 1.32, 0.50, 0.80, 1] },
+    testing:     { wide: [0.86, 1.36, 0.80, 0.85, 1], narrow: [0.5, 1.32, 0.50, 0.80, 1] },
+    assignments: { wide: [0.50, 1.64, 0.90, 0.80, 1], narrow: [0.5, 1.34, 0.50, 0.75, 1] },
+    curriculum:  { wide: [0.14, 1.38, 0.80, 0.80, 1], narrow: [0.5, 1.34, 0.50, 0.75, 1] },
+    ask:         { wide: [0.50, 1.62, 0.90, 0.85, 1], narrow: [0.5, 1.34, 0.50, 0.75, 1] },
+    also:        { wide: [0.86, 1.38, 0.80, 0.80, 1], narrow: [0.5, 1.34, 0.50, 0.75, 1] },
+    adapts:      { wide: [0.50, 1.60, 0.90, 0.85, 1], narrow: [0.5, 1.32, 0.50, 0.80, 1] },
+    rules:       { wide: [0.14, 1.38, 0.80, 0.80, 1], narrow: [0.5, 1.34, 0.50, 0.75, 1] },
+    contact:     { wide: [0.50, 1.44, 0.84, 1.00, 2], narrow: [0.5, 1.20, 0.46, 1.00, 2] },
+  };
+  const marks = Object.keys(POSES).map((id) => ({ el: document.getElementById(id), pose: POSES[id] })).filter((m) => m.el);
+
+  const VERT = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
+  const FRAG = `
+    #extension GL_OES_standard_derivatives : enable
+    precision highp float;
+    uniform vec3 uGlobe;   // centre x, centre y, radius, in pixels
+    uniform mat3 uTurn;    // turns a direction on screen into a direction on the globe
+    uniform vec3 uSun;     // direction to the light, as seen on screen
+    uniform float uDim;
+
+    const vec3 INK = vec3(0.0706, 0.0431, 0.1412);      // page background, #120b24
+    const vec3 NIGHT = vec3(0.118, 0.078, 0.224);       // the dark half
+    const vec3 LAVENDER = vec3(0.796, 0.741, 0.953);
+    const vec3 VIOLET = vec3(0.51, 0.4, 0.831);
+    const vec3 GOLD = vec3(0.851, 0.702, 0.353);
+
+    float hash(vec3 p) {
+      p = fract(p * 0.3183099 + 0.1);
+      p *= 17.0;
+      return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+    }
+    float noise(vec3 x) {
+      vec3 i = floor(x), f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+        mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+        f.z);
+    }
+    // A line every "every" degrees, one to two pixels wide however the globe is scaled.
+    float gridLine(float degrees, float every) {
+      float away = abs(fract(degrees / every - 0.5) - 0.5) * every;
+      float pixel = fwidth(degrees);
+      return (1.0 - smoothstep(pixel * 0.7, pixel * 1.7, away)) * (1.0 - smoothstep(3.0, 7.0, pixel));
+    }
+
+    void main() {
+      vec2 p = (gl_FragCoord.xy - uGlobe.xy) / uGlobe.z;
+      float d = length(p);
+      float inside = 1.0 - smoothstep(1.0 - 2.0 / uGlobe.z, 1.0, d);
+      vec3 n = d < 1.0 ? vec3(p, sqrt(1.0 - d * d)) : vec3(p / d, 0.0);
+      vec3 m = uTurn * n;
+
+      float lon = degrees(atan(m.x, m.z));
+      float lat = degrees(asin(clamp(m.y, -1.0, 1.0)));
+      float lines = max(gridLine(lat, 15.0), gridLine(lon, 15.0) * smoothstep(0.05, 0.3, 1.0 - abs(m.y)));
+
+      float ndl = dot(n, uSun);
+      float lit = smoothstep(-0.06, 0.2, ndl);
+      float shade = 0.62 + 0.38 * max(ndl, 0.0);
+
+      // Lit half: soft, slightly uneven, like frosted glass. Dark half: lines only.
+      float grain = noise(m * 2.4) * 0.6 + noise(m * 5.5) * 0.4;
+      vec3 day = mix(LAVENDER, vec3(1.0), shade) * (0.93 + 0.09 * grain);
+      day = mix(day, LAVENDER * 0.86, lines * 0.55);
+      vec3 halfway = normalize(uSun + vec3(0.0, 0.0, 1.0));
+      day += pow(max(dot(n, halfway), 0.0), 40.0) * 0.16;
+      vec3 night = NIGHT * (0.85 + 0.3 * grain) + LAVENDER * lines * 0.42;
+      vec3 surface = mix(night, day, lit);
+
+      float rim = pow(1.0 - n.z, 2.6);
+      surface += VIOLET * rim * (0.5 - 0.3 * lit);
+      surface = mix(surface, vec3(1.0), smoothstep(1.0 - 5.0 / uGlobe.z, 1.0, d) * 0.85);   // thin bright edge
+
+      float halo = pow(1.0 - clamp((d - 1.0) / 0.1, 0.0, 1.0), 3.0) * step(1.0, d);
+      vec3 sky = INK + VIOLET * halo * 0.42;
+
+      // The gold point, up and to the right of the globe as in the logo.
+      float s = length(p - vec2(0.69, 0.895));
+      sky += GOLD * ((1.0 - smoothstep(0.016, 0.02, s)) + 0.5 * pow(max(0.0, 1.0 - s / 0.13), 2.5));
+
+      gl_FragColor = vec4(mix(INK, mix(sky, surface, inside), uDim), 1.0);
+    }`;
+
+  function shader(type, source) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  let program;
+  try {
+    program = gl.createProgram();
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAG));
+    gl.bindAttribLocation(program, 0, 'a');
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  } catch (err) {
+    console.warn('Globe switched off:', err.message);
+    canvas.remove();
+    return;
+  }
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const name of ['uGlobe', 'uTurn', 'uSun', 'uDim']) U[name] = gl.getUniformLocation(program, name);
+
+  let ratio = 1, dirty = true;
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (w * h)));
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    dirty = true;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', () => { dirty = true; }, { passive: true });
+
+  const ease = (t) => t * t * (3 - 2 * t);
+  function target() {
+    const vh = window.innerHeight;
+    const key = window.innerWidth <= 900 ? 'narrow' : 'wide';
+    let at = 0;
+    marks.forEach((m, n) => { if (m.el.getBoundingClientRect().top <= vh) at = n; });
+    const to = marks[at].pose[key];
+    if (at === 0) return to;
+    const from = marks[at - 1].pose[key];
+    const t = ease(Math.min(1, Math.max(0, 1 - marks[at].el.getBoundingClientRect().top / vh)));
+    return from.map((v, n) => v + (to[n] - v) * t);
+  }
+
+  const now = target().slice();
+  let spin = 0, idle = 0, last = performance.now();
+
+  function draw(time) {
+    requestAnimationFrame(draw);
+    if (document.hidden) return;
+    const dt = Math.min(0.05, (time - last) / 1000);
+    last = time;
+
+    const want = target();
+    let moving = false;
+    for (let n = 0; n < now.length; n++) {
+      const step = reduced ? want[n] - now[n] : (want[n] - now[n]) * Math.min(1, dt * 7);
+      if (Math.abs(step) > 0.00002) moving = true;
+      now[n] += step;
+    }
+    if (!reduced) {
+      idle += dt * 0.05;
+      spin += (window.scrollY * 0.0012 - spin) * Math.min(1, dt * 6);
+    }
+    if (reduced && !dirty && !moving) return;
+    dirty = false;
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    gl.uniform3f(U.uGlobe, now[0] * vw * ratio, (1 - now[1]) * vh * ratio, now[2] * vh * ratio);
+    gl.uniform1f(U.uDim, now[3]);
+
+    // A tilt to the right, a slight look from above, and the spin about the globe's own axis.
+    const a = -0.42, b = -0.3, c = spin + idle;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+    // R = Rx(a) * Rz(b) * Ry(c), written out row by row. The shader wants the
+    // transpose, and a column-major transpose is the same list as row-major R.
+    const zy = [
+      [cb * cc, -sb, cb * sc],
+      [sb * cc, cb, sb * sc],
+      [-sc, 0, cc],
+    ];
+    const R = [
+      zy[0],
+      [ca * zy[1][0] - sa * zy[2][0], ca * zy[1][1] - sa * zy[2][1], ca * zy[1][2] - sa * zy[2][2]],
+      [sa * zy[1][0] + ca * zy[2][0], sa * zy[1][1] + ca * zy[2][1], sa * zy[1][2] + ca * zy[2][2]],
+    ];
+    gl.uniformMatrix3fv(U.uTurn, false, new Float32Array([...R[0], ...R[1], ...R[2]]));
+
+    // Blend between the three sun positions described at the top of the file.
+    const SUNS = [[-0.9, 0.25, 0.22], [-0.75, -0.35, -0.6], [-0.3, 0.45, 0.85]];
+    const k = Math.min(1.999, Math.max(0, now[4])), from = SUNS[Math.floor(k)], to = SUNS[Math.floor(k) + 1], f = k % 1;
+    const sun = from.map((v, n) => v + (to[n] - v) * f);
+    const len = Math.hypot(...sun);
+    gl.uniform3f(U.uSun, sun[0] / len, sun[1] / len, sun[2] / len);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    canvas.classList.add('ready');
+  }
+  requestAnimationFrame(draw);
+})();
