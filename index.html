@@ -14,11 +14,18 @@
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script>
-  // Scroll animation only switches on when scripts run and the visitor
-  // has not asked their device for reduced motion.
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('motion');
-  }
+  // Scroll animation switches on when scripts run and the visitor has not
+  // asked their device for reduced motion. Many school computers ask for
+  // reduced motion as a blanket setting, so the visitor can also choose on
+  // the page itself ("Turn on animations"), and that choice is remembered.
+  (function () {
+    var choice = null;
+    try { choice = localStorage.getItem('he-motion'); } catch (e) {}
+    if (/[?&]motion=on\b/.test(location.search)) choice = 'on';
+    if (/[?&]motion=off\b/.test(location.search)) choice = 'off';
+    var asksForLess = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (choice === 'on' || (choice !== 'off' && !asksForLess)) document.documentElement.classList.add('motion');
+  })();
 </script>
 </head>
 <body>
@@ -47,6 +54,7 @@
       <a href="#ask">Ask</a>
       <a href="#rules">Privacy</a>
     </nav>
+    <button class="motion-switch" type="button" data-motion-switch="header" hidden></button>
     <a class="btn btn-gold" href="#contact">Contact</a>
   </div>
 </header>
@@ -527,6 +535,7 @@
       <a class="brand" href="#top"><svg width="26" height="26"><use href="#mark"/></svg>Hemisphere Education</a>
       <p>Built by Sahil, Aarav, Alex and Nathan, students in the Bellevue School District.</p>
       <p class="fine">A student project, not an official district product. Every screen on this page shows sample data.</p>
+      <p class="fine"><button class="motion-switch motion-switch--foot" type="button" data-motion-switch="footer" hidden></button></p>
     </div>
   </footer>
 </section>

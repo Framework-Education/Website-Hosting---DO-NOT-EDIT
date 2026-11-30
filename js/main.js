@@ -200,3 +200,29 @@
     })(start);
   }
 })();
+
+// ── Animations on or off ──
+// The page starts still on a device that asks for less motion. Many school
+// computers ask for that as a blanket setting, so the visitor can choose here.
+// The choice is remembered in this browser.
+(() => {
+  const on = document.documentElement.classList.contains('motion');
+  const asksForLess = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const button of document.querySelectorAll('[data-motion-switch]')) {
+    // In the header the switch only shows while animations are off. The footer always has it.
+    if (button.dataset.motionSwitch === 'header' && on) continue;
+    button.hidden = false;
+    button.textContent = on ? 'Turn off animations' : 'Turn on animations';
+    button.setAttribute('aria-pressed', String(on));
+    if (!on && asksForLess) button.title = 'This device asks websites for less motion, so the page is showing its still version.';
+    button.addEventListener('click', () => {
+      const next = on ? 'off' : 'on';
+      let saved = true;
+      try { localStorage.setItem('he-motion', next); } catch (error) { saved = false; }
+      window.scrollTo(0, 0);
+      // If this browser will not remember the choice, carry it in the address instead.
+      if (saved) location.replace(location.pathname + location.hash);
+      else location.replace(`${location.pathname}?motion=${next}`);
+    });
+  }
+})();

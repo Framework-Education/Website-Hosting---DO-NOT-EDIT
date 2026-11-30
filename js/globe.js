@@ -12,7 +12,9 @@
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl || !gl.getExtension('OES_standard_derivatives')) { canvas.remove(); return; }
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The still version of the page (see the script at the top of index.html):
+  // the globe does not spin, and it glides gently between its positions.
+  const reduced = !document.documentElement.classList.contains('motion');
 
   // Where the globe sits for each section: [x, y, radius, strength, light].
   // x and y are fractions of the window, radius is a fraction of its height,
@@ -175,7 +177,9 @@
     const want = target();
     let moving = false;
     for (let n = 0; n < now.length; n++) {
-      const step = reduced ? want[n] - now[n] : (want[n] - now[n]) * Math.min(1, dt * 7);
+      // Never jump: a globe that snaps across the page as you scroll is harder
+      // on the eyes than one that eases over, so the still version eases too, more slowly.
+      const step = (want[n] - now[n]) * Math.min(1, dt * (reduced ? 3.5 : 7));
       if (Math.abs(step) > 0.00002) moving = true;
       now[n] += step;
     }

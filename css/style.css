@@ -77,6 +77,10 @@ p { color: var(--soft); }
 .btn-solid { background: #fff; color: var(--ink); }
 .btn-line { border: 1px solid rgba(255, 255, 255, .35); color: #fff; }
 .btn-line:hover { border-color: #fff; }
+.motion-switch { height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .4); background: transparent; color: #fff; font: 600 14px/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.motion-switch:hover { border-color: #fff; }
+.motion-switch--foot { height: auto; padding: 0; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .nav .motion-switch { display: none; } }
 .btn-gold { height: 38px; padding: 0 16px; font-size: 14.5px; background: var(--gold); color: var(--rail); }
 .tag { display: inline-block; vertical-align: middle; font: 600 12px/1 var(--sans); letter-spacing: 0; padding: 5px 8px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); margin-left: 6px; }
 
