@@ -1,6 +1,6 @@
 # Hemisphere Education: the pitch site
 
-One page that explains what Hemisphere Education is and why it exists. The app itself lives in the `hemisphere-edu` repository; this repository is only the public page.
+One page that explains what Hemisphere Education is and why it exists. The app itself lives in the `Prototype-V1` repository; this repository is only the public page.
 
 ## Looking at it on your own computer
 
@@ -34,7 +34,7 @@ There is no build step and there are no outside libraries. What is in the files 
 
 ## Publishing
 
-The site is published with GitHub Pages from the `main` branch, at https://hemisphere-education.github.io. This repository is public, so anyone can read these files. The app's code is in a separate, private repository.
+The site is published with GitHub Pages from the `main` branch, at https://hemisphere-education.github.io/Website-Hosting---DO-NOT-EDIT/. This repository is public, so anyone can read these files. The app's code is in a separate, private repository.
 
 ## Credits
 
