@@ -1,55 +1,82 @@
-// Framework Education — the page's two small behaviours.
-// 1. Stories: in a section marked data-story the evidence on the right stays put,
-//    and its state follows whichever claim on the left is nearest the middle of
-//    the window. Elements carry data-from (shown from that claim on) or data-until
-//    (shown up to that claim). On a narrow screen there is no sticky panel, so the
-//    evidence simply shows its last state.
-// 2. Ask: the example buttons swap the question and its answer.
-// Nothing here animates; CSS decides how a change of state looks, and it does
-// nothing at all when the visitor has asked for reduced motion.
+// Framework Education — how the page behaves.
+// 1. Stories. A section marked data-story is pinned to the window while the visitor
+//    scrolls through it. How far through they are picks which claim shows on the left
+//    and which state the panel on the right is in. Inside the panel, an element with
+//    data-from="2" shows from the third claim on, and data-until="1" shows up to the
+//    second. On a narrow screen, or when the visitor's device asks for reduced motion,
+//    nothing is pinned: the claims are stacked and the panel shows its last state.
+// 2. Things marked .reveal fade up into place as they come on screen.
+// 3. The numbers count up once.
+// 4. Ask: the example buttons swap the question and its answer.
+// How a change looks is decided in css/site.css. No libraries.
 (() => {
-  const narrow = window.matchMedia('(max-width: 900px)');
-  const stories = [...document.querySelectorAll('[data-story]')].map((el) => ({
-    el,
-    steps: [...el.querySelectorAll('.step')],
-    parts: [...el.querySelectorAll('[data-from], [data-until]')],
-    state: -1,
-  }));
+  const motion = document.documentElement.classList.contains('motion');
+  const wide = window.matchMedia('(min-width: 901px)');
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
-  function show(story, state) {
+  // ── Stories ──
+  const stories = $$('[data-story]').map((el) => ({
+    el, steps: $$('.step', el), parts: $$('[data-from], [data-until]', el), state: -1,
+  }));
+  for (const row of $$('.sw-row p')) $$('i', row).forEach((dot, n) => dot.style.setProperty('--n', n));
+
+  function show(story, state, all) {
+    story.steps.forEach((step, n) => step.classList.toggle('on', all || n === state));
     if (state === story.state) return;
     story.state = state;
     story.el.dataset.state = state;
     for (const part of story.parts) {
-      const tooEarly = part.dataset.from !== undefined && state < +part.dataset.from;
-      const tooLate = part.dataset.until !== undefined && state > +part.dataset.until;
-      part.classList.toggle('off', tooEarly || tooLate);
+      const early = part.dataset.from !== undefined && state < +part.dataset.from;
+      const late = part.dataset.until !== undefined && state > +part.dataset.until;
+      part.classList.toggle('off', early || late);
     }
   }
 
   let queued = false;
   function update() {
     queued = false;
-    const middle = window.innerHeight / 2;
+    const pinned = motion && wide.matches;
     for (const story of stories) {
-      if (narrow.matches) { show(story, story.steps.length - 1); continue; }
-      let nearest = 0, best = Infinity;
-      story.steps.forEach((step, n) => {
-        const box = step.getBoundingClientRect();
-        const distance = Math.abs((box.top + box.bottom) / 2 - middle);
-        if (distance < best) { best = distance; nearest = n; }
-      });
-      show(story, nearest);
+      const last = story.steps.length - 1;
+      if (!pinned) { show(story, last, true); continue; }
+      const box = story.el.getBoundingClientRect();
+      const through = clamp(-box.top / Math.max(1, box.height - window.innerHeight));
+      show(story, Math.min(last, Math.floor(through * story.steps.length)), false);
     }
   }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
   update();
 
+  // ── Reveal and count ──
+  function count(el) {
+    const to = +el.dataset.count, from = +(el.dataset.from || 0), started = performance.now();
+    (function tick(now) {
+      const t = clamp((now - started) / 1100);
+      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    })(started);
+  }
+  if (motion && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in');
+        seen.unobserve(entry.target);
+        const number = entry.target.querySelector('[data-count]');
+        if (number) count(number);
+      }
+    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    $$('.reveal').forEach((el) => seen.observe(el));
+  } else {
+    $$('.reveal').forEach((el) => el.classList.add('in'));
+  }
+
   // ── Ask ──
-  // Each example is a question the prototype's Ask box understands, with the kind
-  // of answer it gives. All of it is sample data.
+  // Each example is a question the prototype's Ask box understands, with the kind of
+  // answer it gives. All of it is sample data.
   const EXAMPLES = [
     { lead: ['4 students', ' are below grade level in Word problems.'],
       rows: [['Maya R.', 'Below', '48%'], ['Devon K.', 'Below', '51%'], ['Theo L.', 'Below', '55%'], ['Anya S.', 'Below', '57%']] },
@@ -60,13 +87,12 @@
     { lead: ['Maya R.', ' is at 62% overall, down 12 points over the last four weeks.'],
       rows: [['Word problems', 'Below', '48%'], ['Inequalities', 'At', '64%'], ['Graphing', 'At', '70%']] },
   ];
-  const buttons = [...document.querySelectorAll('#asks button')];
+  const buttons = $$('#asks button');
   const question = document.getElementById('ask-text');
   const answer = document.getElementById('ask-answer');
-  buttons.forEach((button, n) => button.addEventListener('click', () => {
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-    question.textContent = button.textContent;
-    const example = EXAMPLES[n];
+  let timers = [];
+
+  function fill(example) {
     const lead = answer.querySelector('.ask-lead');
     lead.textContent = '';
     const strong = document.createElement('b');
@@ -74,8 +100,9 @@
     lead.append(strong, example.lead[1]);
     const list = answer.querySelector('ul');
     list.textContent = '';
-    for (const [name, tag, value] of example.rows) {
+    example.rows.forEach(([name, tag, value], n) => {
       const li = document.createElement('li');
+      li.style.setProperty('--n', n);
       const label = document.createElement('span');
       label.textContent = name;
       li.append(label);
@@ -89,6 +116,19 @@
       figure.textContent = value;
       li.append(figure);
       list.append(li);
-    }
+    });
+  }
+
+  buttons.forEach((button, n) => button.addEventListener('click', () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    const text = button.textContent;
+    if (!motion) { question.textContent = text; fill(EXAMPLES[n]); return; }
+    // The question is typed out, then the answer arrives.
+    answer.classList.add('waiting');
+    question.textContent = '';
+    for (let c = 1; c <= text.length; c++) timers.push(setTimeout(() => { question.textContent = text.slice(0, c); }, c * 24));
+    timers.push(setTimeout(() => { fill(EXAMPLES[n]); answer.classList.remove('waiting'); }, text.length * 24 + 260));
   }));
 })();
