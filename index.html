@@ -9,17 +9,32 @@
 <meta property="og:title" content="Framework Education">
 <meta property="og:description" content="Testing, assignments, grades and tutoring in one app, built by students.">
 <meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- The mark: an F put together from three blocks. -->
+  <symbol id="mark" viewBox="0 0 24 24">
+    <rect width="7" height="24" fill="currentColor"/>
+    <rect x="9" width="15" height="7" fill="currentColor"/>
+    <rect x="9" y="9" width="10" height="7" fill="#e9c46a"/>
+  </symbol>
+  <!-- The app's own rail icons: 24px, 1.8 stroke, round caps. -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 4v4M16 4v4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h5l1 2h4l1-2h5"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+</svg>
+
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="bar">
   <div class="grid">
-    <a class="wordmark" href="#top" aria-label="frameworked, Framework Education">framework<span>ed</span></a>
+    <a class="wordmark" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg><span><b>Framework</b> Education</span></a>
     <nav aria-label="Sections">
       <a href="#one-app">One app</a>
       <a href="#testing">Testing</a>
@@ -34,67 +49,95 @@
 
 <main id="main">
 
-<!-- Every section has the same shape: a short claim on the left, the evidence on the right. -->
-
-<section class="section hero" id="top">
+<section class="hero" id="top">
   <div class="grid">
-    <div class="claim">
-      <p class="meta">Built by students in the Bellevue School District</p>
+    <div class="hero-text">
       <h1>School software should adapt to the teacher.</h1>
       <p class="lead">
         Right now teachers use one app for tests, another for grades and another for assignments,
         and none of them explain the results. Framework Education puts all of it in one place
         and shows what the results mean.
       </p>
-      <p class="links">
-        <a class="accent" href="#one-app">See how it works</a>
-        <a href="#contact">Contact us</a>
-      </p>
-    </div>
-
-    <div class="evidence">
-      <!-- The tutor, as a student sees it on a homework question. It is not a recording:
-           js/tutor.js runs the prototype's built-in hint rules, so a visitor can type. -->
-      <div class="product" id="tutor">
-        <div class="p-bar">
-          <span>Algebra 1 <i aria-hidden="true">/</i> Homework 12</span>
-          <span>Question 5 of 8</span>
-        </div>
-        <div class="p-body">
-          <p class="p-notice">Your teacher has turned the tutor on for this assignment until 3:00 pm.</p>
-
-          <fieldset class="p-question">
-            <legend>Solve: 2x + 1 = 9</legend>
-            <div class="p-choices">
-              <label><input type="radio" name="q5"> x = 4</label>
-              <label><input type="radio" name="q5"> x = 5</label>
-              <label><input type="radio" name="q5"> x = 3</label>
-              <label><input type="radio" name="q5"> x = 8</label>
-            </div>
-          </fieldset>
-
-          <div class="p-tutor">
-            <h2 class="p-tutor-title">Ask the tutor for a hint</h2>
-            <ol class="p-talk" id="tutor-talk" aria-label="Conversation with the tutor about question 5" aria-live="polite" tabindex="0">
-              <li class="p-empty">Say where you are stuck. The tutor gives hints and asks questions. It never gives the answer.</li>
-            </ol>
-            <form class="p-ask" id="tutor-form" autocomplete="off">
-              <label class="sr-only" for="tutor-input">Your message to the tutor about question 5</label>
-              <input id="tutor-input" type="text" maxlength="500" placeholder="For example: I don't know where to start">
-              <button type="submit">Ask</button>
-            </form>
-          </div>
-        </div>
-      </div>
-
       <div class="try" id="tutor-try">
-        <span class="meta">Try it:</span>
+        <span class="meta">Ask the tutor below, or try one:</span>
         <button type="button">I don't know where to start</button>
         <button type="button">Just tell me the answer</button>
         <button type="button">Is it x = 5?</button>
       </div>
-      <p class="meta note">These are the tutor's built-in hints, running in your browser. No AI model is involved and nothing you type leaves this page. In a class, the tutor stays off until a teacher turns it on.</p>
     </div>
+
+    <!-- The app, as a student sees it on a homework question. It is not a recording:
+         js/tutor.js runs the prototype's built-in hint rules, so a visitor can type. -->
+    <div class="product app" id="tutor">
+      <div class="app-rail" aria-hidden="true">
+        <b>f</b>
+        <svg class="on"><use href="#i-home"/></svg>
+        <svg><use href="#i-calendar"/></svg>
+        <svg><use href="#i-inbox"/></svg>
+        <svg><use href="#i-person"/></svg>
+      </div>
+      <div class="app-nav" aria-hidden="true">
+        <strong>Algebra 1</strong>
+        <small>Period 3 · Ms. Rivera</small>
+        <span>Overview</span>
+        <span>Calendar</span>
+        <span>Assessment</span>
+        <span>Course</span>
+        <span>Library</span>
+        <span class="on">Homework</span>
+        <span>Tutoring</span>
+      </div>
+      <div class="app-main">
+        <div class="app-top">
+          <span>Algebra 1 <i aria-hidden="true">/</i> Homework <i aria-hidden="true">/</i> <b>Homework 12</b></span>
+          <span class="app-who"><i aria-hidden="true">MR</i>Maya R.</span>
+        </div>
+        <div class="app-page">
+          <div class="app-head">
+            <p class="app-title">Homework 12</p>
+            <p class="app-sub">Due Friday, 3:00 pm · 8 questions · 4 answered</p>
+          </div>
+          <p class="p-notice">Your teacher has turned the tutor on for this assignment until 3:00 pm.</p>
+
+          <div class="app-cols">
+            <div class="app-questions">
+              <fieldset class="p-question">
+                <legend><small>Question 5</small>Solve: 2x + 1 = 9</legend>
+                <div class="p-choices">
+                  <label><input type="radio" name="q5"> x = 4</label>
+                  <label><input type="radio" name="q5"> x = 5</label>
+                  <label><input type="radio" name="q5"> x = 3</label>
+                  <label><input type="radio" name="q5"> x = 8</label>
+                </div>
+              </fieldset>
+              <fieldset class="p-question">
+                <legend><small>Question 6</small>Solve: x ÷ 5 = 3</legend>
+                <div class="p-choices">
+                  <label><input type="radio" name="q6"> x = 8</label>
+                  <label><input type="radio" name="q6"> x = 2</label>
+                  <label><input type="radio" name="q6"> x = 3/5</label>
+                  <label><input type="radio" name="q6"> x = 15</label>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="p-tutor">
+              <h2 class="p-tutor-title">Ask the tutor for a hint <small>Question 5</small></h2>
+              <ol class="p-talk" id="tutor-talk" aria-label="Conversation with the tutor about question 5" aria-live="polite" tabindex="0">
+                <li class="p-empty">Say where you are stuck. The tutor gives hints and asks questions. It never gives the answer.</li>
+              </ol>
+              <form class="p-ask" id="tutor-form" autocomplete="off">
+                <label class="sr-only" for="tutor-input">Your message to the tutor about question 5</label>
+                <input id="tutor-input" type="text" maxlength="500" placeholder="For example: I don't know where to start">
+                <button type="submit">Ask</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="meta note">These are the tutor's built-in hints, running in your browser. No AI model is involved and nothing you type leaves this page. In a class, the tutor stays off until a teacher turns it on. Every name and score shown is made up.</p>
   </div>
 </section>
 
