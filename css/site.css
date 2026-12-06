@@ -186,6 +186,18 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
 .claim p + p { margin-top: 12px; }
 /* One idea per screen: the question is big and the line under it is short and easy to take in. */
 .story .claim h2 { font-size: clamp(1.9rem, 2.7vw, 3rem); line-height: 1.06; letter-spacing: -0.02em; }
+/* The words are what to read, so on How it works they get more room, a "2 of 5" above them so
+   the reader knows how much is left, and the globe behind the page is turned right down. */
+.motion .story .step::before { content: attr(data-count); display: block; margin-bottom: 14px; font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .04em; color: var(--gold); }
+.tour #globe.ready { opacity: .28; }
+/* The line under each question appears word by word at reading pace (70ms a word, as in site.js). */
+.motion .story .step p .w { opacity: .12; transition: opacity .25s ease; }
+.motion .story .step.on p .w { opacity: 1; transition: opacity .35s ease calc(.35s + var(--i) * 70ms); }
+.pitch-after { margin-top: 18px; color: var(--muted); }
+@media (min-width: 1101px) {
+  .story > .grid > .claim { grid-column: 1 / span 5; padding-right: clamp(8px, 2vw, 32px); }
+  .story > .grid > .evidence { grid-column: 6 / span 7; }
+}
 .story .claim h2 + p { font-size: clamp(1.1rem, 1.35vw, 1.35rem); line-height: 1.45; color: var(--text); opacity: .82; }
 .step + .step { margin-top: 36px; }
 

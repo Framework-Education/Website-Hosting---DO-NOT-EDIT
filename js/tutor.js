@@ -91,22 +91,29 @@
     tutorTurns = state + (typed ? 1 : 0);
   }
 
-  // Called by js/site.js while the section is pinned.
-  // state: which claim. through: how far through it, 0 to 1. arrived: how far the section has come up the window.
-  function scroll(state, through, arrived) {
-    if (state !== claim) { claim = state; chosen = false; clearTimeout(timer); waiting = false; }
-    if (chosen) return;
-    // The first question is asked while the section is still arriving, so the box is not empty for long.
-    const first = state === 0, at = first ? (arrived + through) / 2 : through;
-    const [ask, think, begin, whole] = first ? [0.3, 0.44, 0.52, 0.86] : [0.08, 0.2, 0.28, 0.7];
-    const reply = REPLIES[state];
-    const typed = Math.round(clamp((at - begin) / (whole - begin)) * reply.length);
-    const picked = state === ASKED.length - 1 && at >= 0.86;
-    const key = [state, at >= ask, at >= think && at < begin, typed, picked].join();
-    if (key === drawn) return;
-    drawn = key;
+  // Called by js/site.js while the section is pinned. state: which claim is on screen, -1 for none.
+  // Reaching a claim plays its exchange on a clock, at reading speed: the question, a moment of
+  // "thinking", then the reply typed out. Tying it to the scroll made it flash past.
+  let plays = [];
+  const stopPlay = () => { plays.forEach(clearTimeout); plays = []; };
+  function scroll(state) {
+    if (state === claim) return;
+    claim = state;
+    chosen = false;
+    waiting = false;
+    clearTimeout(timer);
+    stopPlay();
+    if (state < 0) return;
     talk.setAttribute('aria-live', 'off');
-    draw(state, at >= ask, at >= think && at < begin, typed, picked);
+    const reply = REPLIES[state], last = state === ASKED.length - 1;
+    if (!moving()) { draw(state, true, false, reply.length, last); return; }
+    const later = (ms, fn) => plays.push(setTimeout(fn, ms));
+    draw(state, false, false, 0, false);
+    later(400, () => draw(state, true, false, 0, false));
+    later(1000, () => draw(state, true, true, 0, false));
+    const start = 1800, per = 24;
+    for (let c = 2; c < reply.length; c += 2) later(start + c * per, () => draw(state, true, false, c, false));
+    later(start + reply.length * per, () => draw(state, true, false, reply.length, last));
   }
 
   // Standing still: an empty conversation, ready for one of the questions.
@@ -122,6 +129,7 @@
     if (waiting) return;
     if (!chosen) {
       // Finish whatever the scroll had half written, then carry on from there.
+      stopPlay();
       chosen = true;
       if (claim >= 0) { const asked = sent > claim; draw(claim, asked, false, asked ? REPLIES[claim].length : 0, false); }
     }

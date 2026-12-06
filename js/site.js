@@ -34,7 +34,23 @@
   const progressOf = (at, steps) => LEAD + (at / steps) * (1 - LEAD - TAIL);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
-  // ── 1. Stories ──
+  // ── 1. Stories ── (each claim is labelled "2 of 5" in CSS from data-count)
+  $$('[data-story]').forEach((el) => { const steps = $$('.step', el); steps.forEach((s, k) => { s.dataset.count = `${k + 1} of ${steps.length}`; }); });
+  // Each claim's line is shown word by word as it arrives (CSS, .w with --i), at about reading
+  // pace. readUntil is when the line on screen will be whole: until then a scroll onward waits.
+  for (const p of $$('[data-story] .step p')) {
+    const words = p.textContent.trim().split(/\s+/);
+    p.textContent = '';
+    words.forEach((word, i) => {
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.style.setProperty('--i', i);
+      w.textContent = word;
+      p.append(w, i < words.length - 1 ? ' ' : '');
+    });
+    p.closest('.step').dataset.words = words.length;
+  }
+  let readUntil = 0;
   // A whole number in data-until means "to the end of that claim".
   const stories = $$('[data-story]').map((el) => ({
     el, steps: $$('.step', el), state: -1, at: -1,
@@ -51,7 +67,10 @@
     if (at === story.at) return;
     story.at = at;
     story.el.style.setProperty('--at', at.toFixed(3));
-    if (state !== story.state) { story.state = state; story.el.dataset.state = state; }
+    if (state !== story.state) {
+      if (story.state >= 0 || state > 0) readUntil = performance.now() + 500 + (+story.steps[state].dataset.words || 0) * 70;
+      story.state = state; story.el.dataset.state = state;
+    }
     for (const part of story.parts) {
       const off = at < part.from || at >= part.until;
       if (off !== part.off) { part.off = off; part.el.classList.toggle('off', off); }
@@ -83,36 +102,43 @@
       g.style.setProperty('--hold-top', `${Math.round(h <= room ? 68 + (room - h) / 2 : window.innerHeight - h - 24)}px`);
     }
   };
-  // One claim per scroll. While a section is pinned, a wheel or trackpad gesture moves to the
-  // next claim (or the one before) and nothing further until that gesture has ended, so a hard
-  // flick can't carry the page past text nobody has read. Leaving a section (up from its first
-  // claim, down from its last) is ordinary scrolling. Keys, the scrollbar and touch are untouched.
-  let stepAt = 0, lastWheel = 0, pull = 0;
+  // Stops. Every claim of a pinned section, and each held section, is a stop. One wheel or
+  // trackpad gesture can carry the page to the next stop and no further: it glides there and
+  // holds until that gesture is over, so a hard flick can't carry the page past words nobody
+  // has read. Between stops scrolling is ordinary. Keys, the scrollbar and touch are untouched.
+  function stopsNow() {
+    const list = [];
+    for (const story of stories) {
+      const top = window.scrollY + story.el.getBoundingClientRect().top, run = story.el.offsetHeight - window.innerHeight;
+      story.steps.forEach((_, k) => list.push(top + run * progressOf(k + 0.5, story.steps.length)));
+    }
+    for (const g of holds) {
+      const section = g.parentElement, holdTop = parseFloat(g.style.getPropertyValue('--hold-top')) || 68;
+      list.push(window.scrollY + section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop) - holdTop + window.innerHeight * 0.15);
+    }
+    return list.map(Math.round);
+  }
+  let lastWheel = 0, held = false, heldAt = 0, aim = 0;
   window.addEventListener('wheel', (e) => {
-    if (!pinned() || e.ctrlKey) return;
-    const story = stories.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= 1 && b.bottom >= window.innerHeight - 1; });
-    if (!story) return;
+    if (!pinned() || e.ctrlKey || !root.classList.contains('tour')) return;
     const now = performance.now(), quiet = now - lastWheel;
     lastWheel = now;
-    const box = story.el.getBoundingClientRect(), n = story.steps.length, dir = Math.sign(e.deltaY);
-    if (!dir) return;
-    const here = Math.min(n - 1, Math.floor(atOf(clamp(-box.top / Math.max(1, box.height - window.innerHeight)), n)));
-    // Still inside the gesture that made the last move: hold still.
-    if (now - stepAt < 700 || (now - stepAt < 1600 && quiet < 160)) { e.preventDefault(); return; }
-    const next = here + dir;
-    if (next < 0 || next >= n) return;
+    if (quiet > 180 && now - heldAt > 550) { held = false; aim = window.scrollY; }
+    if (held) { e.preventDefault(); return; }
+    // Onward waits until the line on screen has finished appearing. Going back never waits.
+    if (e.deltaY > 0 && now < readUntil && stories.some((s) => { const b = s.el.getBoundingClientRect(); return b.top <= 1 && b.bottom >= window.innerHeight - 1; })) { e.preventDefault(); return; }
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+    if (!delta) return;
+    const from = aim, to = from + delta;
+    const ahead = stopsNow().filter((s) => (delta > 0 ? s > from + 1 && s <= to : s < from - 1 && s >= to));
+    if (!ahead.length) { aim = Math.max(0, Math.min(root.scrollHeight - window.innerHeight, to)); return; }
+    const goal = delta > 0 ? Math.min(...ahead) : Math.max(...ahead);
     e.preventDefault();
-    if (quiet > 300) pull = 0;
-    pull += Math.abs(e.deltaY);
-    if (pull < 30) return;
-    pull = 0;
-    stepAt = now;
-    const top = window.scrollY + box.top;
-    const run = story.el.offsetHeight - window.innerHeight;
-    const goal = Math.round(top + run * progressOf(next + 0.5, n)), from = window.scrollY;
+    held = true; heldAt = now; aim = goal;
+    const was = window.scrollY;
     window.scrollTo({ top: goal, behavior: motion ? 'smooth' : 'instant' });
     // If the glide never starts (a tab drawing no frames), go there directly: never stuck.
-    setTimeout(() => { if (Math.abs(window.scrollY - from) < 2 && Math.abs(goal - from) > 2) window.scrollTo({ top: goal, behavior: 'instant' }); }, 650);
+    setTimeout(() => { if (Math.abs(window.scrollY - was) < 2 && Math.abs(goal - was) > 2) window.scrollTo({ top: goal, behavior: 'instant' }); }, 650);
   }, { passive: false });
   measureFoot();
   // Once the footer comes into view the header slides away, and a button takes the visitor
@@ -166,9 +192,10 @@
   const cue = document.querySelector('[data-cue]');
   const progress = document.querySelector('[data-progress]');
   const PACE = { story: 1.3, title: 1, plain: 0.6 };
-  let spans = [], total = 1;
+  let spans = [], total = 1, measuredFor = '';
   function measureProgress() {
     if (!progress) return;
+    measuredFor = `${root.scrollHeight}x${window.innerHeight}`;
     const max = Math.max(1, root.scrollHeight - window.innerHeight);
     const secs = $$('main > section');
     const starts = secs.map((s, n) => (n === 0 ? 0 : Math.min(max, window.scrollY + s.getBoundingClientRect().top)));
@@ -183,7 +210,10 @@
     total = Math.max(1, sum);
   }
   function drawProgress() {
-    if (!progress || !spans.length) return;
+    if (!progress) return;
+    // The page changes height as fonts and elements settle; measure again so the bar never stalls.
+    if (measuredFor !== `${root.scrollHeight}x${window.innerHeight}`) measureProgress();
+    if (!spans.length) return;
     const y = window.scrollY;
     let p = 1;
     for (const span of spans) {
@@ -208,9 +238,11 @@
       const at = atOf(clamp(-box.top / Math.max(1, box.height - window.innerHeight)), story.steps.length);
       const state = Math.min(last, Math.floor(at));
       show(story, at, false);
-      // For these two: the claim, how far through it, and how far the section has come up the window.
-      if (story.el.id === 'ask') askScroll(state, Math.min(1, at - state), clamp(1 - box.top / window.innerHeight));
-      if (story.el.id === 'tutor-section') tutor.scroll(state, Math.min(1, at - state), clamp(1 - box.top / window.innerHeight));
+      // For these two: which claim is on screen (-1 when the section is not). Each claim then plays
+      // on a clock, at reading speed, however fast the page got there.
+      const shown = box.top < window.innerHeight * 0.5 && box.bottom > window.innerHeight * 0.5 ? state : -1;
+      if (story.el.id === 'ask') askScroll(shown);
+      if (story.el.id === 'tutor-section') tutor.scroll(shown);
     }
     bar.classList.toggle('scrolled', window.scrollY > 8);
     const end = atFoot();
@@ -481,22 +513,14 @@
   }
   buttons.forEach((button, n) => button.addEventListener('click', () => { chosen = true; play(n); }));
 
-  // Played by the scroll: through each claim the question is typed out, and once it
-  // is whole the answer arrives. Scrolling back undoes it. The first question starts
-  // while the section is still coming up the window, so it is not an empty box.
-  askScroll = (state, through, arrived) => {
-    if (state !== claim) { claim = state; chosen = false; stop(); }
-    if (chosen) return;
-    const first = state === 0;
-    const at = first ? (arrived + through) / 2 : through;
-    const from = first ? 0.25 : 0.06, to = first ? 0.62 : 0.46;
-    const text = buttons[state].textContent;
-    const done = at >= to + 0.06;
-    press(state);
-    heard.textContent = text.slice(0, Math.round(clamp((at - from) / (to - from)) * text.length));
-    if (done && filled !== state) fill(state);
-    voice.classList.toggle('listening', !done);
-    voice.classList.toggle('answered', done);
+  // Reaching a claim plays its question: typed out at speaking pace, then the answer.
+  // Tying it to the scroll made it flash past, so the scroll only says which one.
+  askScroll = (state) => {
+    if (state === claim) return;
+    claim = state;
+    chosen = false;
+    if (state < 0) { stop(); return; }
+    play(state);
   };
   // Standing still: the first question with its answer, as the page is written.
   function askRest() {
