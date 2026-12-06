@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The pitch · Framework Education</title>
-<meta name="description" content="Why Framework Education exists, what it does, what it costs to run, and what we are asking for. Written by the students who built it.">
+<meta name="description" content="The whole case for Framework Education in one place: why we started, what the app does, the rules we wrote before the code, what it costs to run, where it actually is, and what we are asking for.">
 <meta name="theme-color" content="#120b24">
 <meta property="og:title" content="The pitch · Framework Education">
-<meta property="og:description" content="School software should adapt to the teacher. Here is the whole case, in two minutes.">
+<meta property="og:description" content="School software should adapt to the teacher. The whole case, in one page.">
 <meta property="og:type" content="article">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,11 +42,12 @@
   <div class="grid">
     <a class="wordmark" href="./" aria-label="Frameworked, Framework Education: home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg><span>Framework<i>ed</i></span></a>
     <nav aria-label="Sections">
-      <a href="#asked">Why</a>
-      <a href="#rule">What we built</a>
-      <a href="#promises">The rules</a>
+      <a href="#why">Why</a>
+      <a href="#app">The app</a>
+      <a href="#compare">Side by side</a>
+      <a href="#rules">The rules</a>
       <a href="#cost">What it costs</a>
-      <a href="#road">Where it goes</a>
+      <a href="#where">Where it is</a>
       <a href="#asking">The ask</a>
     </nav>
     <div class="tools">
@@ -65,131 +66,286 @@
     <div class="hero-text">
       <p class="eyebrow">Framework Education</p>
       <h1>The pitch</h1>
-      <p class="lead">Testing, assignments, grades and tutoring in one app. Built by students in the Bellevue School District, for the teachers who taught them.</p>
+      <p class="lead">Everything in one place: why we started, what the app does, the rules we wrote down before any of the code, what it costs to run, where it honestly is today, and what we want next.</p>
       <p class="actions">
-        <a class="btn" href="#asked">Read it</a>
+        <a class="btn" href="#why">Read it</a>
         <a class="btn btn--quiet" href="how-it-works.html">See how it works</a>
       </p>
-      <p class="meta hero-hint">About two minutes.</p>
+      <p class="meta hero-hint">About five minutes. The How it works page is the same thing with the screens.</p>
     </div>
   </div>
 </section>
 
 <!-- ───────── 1. Why ───────── -->
-<section class="pitch-sec" id="asked">
+<section class="pitch-sec" id="why">
   <div class="grid">
     <div class="pitch-head reveal">
       <p class="pitch-num">01</p>
-      <h2>We asked first.</h2>
+      <h2>We asked the teachers first.</h2>
     </div>
     <div class="pitch-body reveal">
-      <p class="pitch-first">Framework started with a survey of the teachers at our school. It did not start with an idea for an app.</p>
-      <p>What came back was not a list of features. It was the same few complaints. Too many separate tools, each with its own sign-in. A test that returns a score and nothing you can teach from. An assignment that takes far longer to set up than it should and is nearly identical to the last one. A curriculum that has to be rebuilt every time the district buys something new.</p>
-      <p>None of those are hard problems. They are just nobody's job to fix.</p>
+      <p class="pitch-first">Before writing any of this we surveyed the teachers at our school and asked what the software was costing them.</p>
+      <p>The three answers that came back most often were too many platforms, signing in over and over, and tools that crash in the middle of class. Nobody asked us for a new feature.</p>
+      <p>It is not hard to see why. Tests are in one app, grades are in another, assignments are in a third, and then there is the class notebook and messages. Most of them were built a long time ago and they share nothing with each other. A teacher is the integration.</p>
     </div>
   </div>
 </section>
 
-<!-- ───────── 2. The rule ───────── -->
-<section class="pitch-sec" id="rule">
+<!-- ───────── 2. One app ───────── -->
+<section class="pitch-sec" id="app">
   <div class="grid">
     <div class="pitch-head reveal">
       <p class="pitch-num">02</p>
-      <h2>School software should adapt to the teacher, and not the other way round.</h2>
+      <h2>One app, one sign-in.</h2>
     </div>
     <div class="pitch-body reveal">
-      <p class="pitch-first">Everything in Framework comes from that one line.</p>
-      <p>Teachers upload or import the lessons they already have. Class settings hold the points, the category, the grading period and the late policy, so making an assignment is four fields. Grades kept in another system are pulled in and labelled rather than replaced.</p>
-      <p>We are not asking anyone to change how they teach. We are asking them to stop retyping.</p>
+      <p class="pitch-first">Assessment, coursework, the library, homework and tutoring sit in the same place behind one sign-in.</p>
+      <p>A school does not have to throw out what it already runs. Grades and assignments kept in another system are pulled in and labelled with where they came from, so the gradebook a district already trusts can stay the system of record. On a class overview the imported rows say “Imported: gradebook” and ours say “Made in Framework”.</p>
+      <p>It runs in a browser on a school Chromebook. There is nothing to install.</p>
     </div>
   </div>
 </section>
 
-<!-- ───────── 3. What a test should give back ───────── -->
-<section class="pitch-sec" id="test">
+<!-- ───────── 3. Testing ───────── -->
+<section class="pitch-sec" id="testing">
   <div class="grid">
     <div class="pitch-head reveal">
       <p class="pitch-num">03</p>
-      <h2>A score is a number, and a teacher cannot teach a number.</h2>
+      <h2>A test should tell you what to teach on Tuesday.</h2>
     </div>
     <div class="pitch-body reveal">
-      <p class="pitch-first">Framework splits a test by topic and by question.</p>
-      <p>It shows the topic that pulled the score down, the questions the class missed, who has been sliding for weeks, and who to check in with today. Finding a student's level takes 10 or 15 questions, because the test stops once two levels in a row agree instead of running the same length for everybody.</p>
-      <p>The point is not the report. The point is that the next lesson can change.</p>
+      <p class="pitch-first">The testing tools schools use now report a score, a level and a percentile, and leave the teacher to work out why the class landed there.</p>
+      <p>Framework splits the same test by topic. In the demo class the average is 72%, and the breakdown says linear equations 86%, graphing 78%, inequalities 70%, word problems 54% and down nine points since the last unit. So word problems is what to go back to.</p>
+      <p>Then it gets more specific than that. 19 of the 28 students missed question 7, so that is the question to put on the board. Every student also has a trend line, which means a four-week slide shows up in week four instead of on the report card.</p>
+      <p>The last part is the one teachers reacted to most: the report names who to check in with and why, and the check-in starts from that same screen. The student's reply comes back to the same place.</p>
     </div>
   </div>
 </section>
 
-<!-- ───────── 4. The rules we will not break ───────── -->
-<section class="pitch-sec" id="promises">
+<!-- ───────── 4. Finding a level ───────── -->
+<section class="pitch-sec" id="level">
   <div class="grid">
     <div class="pitch-head reveal">
       <p class="pitch-num">04</p>
-      <h2>The rules we will not break.</h2>
+      <h2>A level in 10 or 15 questions, never more.</h2>
     </div>
     <div class="pitch-body reveal">
-      <p class="pitch-first">These are the first questions a district asks, so here are the answers before they are asked.</p>
-      <ul class="pitch-list">
-        <li><b>AI is off by default.</b> A teacher switches it on, for one assignment at a time.</li>
-        <li><b>The tutor never gives a final answer.</b> It gives hints and asks questions. A student still has to get there.</li>
-        <li><b>Ask reads the gradebook.</b> An answer about a class comes out of the school's own data, not out of a language model.</li>
-        <li><b>Student data is never sold</b> and never used for advertising.</li>
-        <li><b>Every student in a demo is made up.</b></li>
-      </ul>
-      <p>We would rather drop a feature than explain away one of these.</p>
+      <p class="pitch-first">When a class is tested on a topic, everyone sits the same test. Finding each student's level is a different job, and it does not need to be the same length for everybody.</p>
+      <p>Framework asks five questions at a time and marks each set below, at, or above grade level. Two sets in a row at the same level settles the topic, and the test moves on to the next one. A student who gets five out of five and then three out of five gets a third set, and if that is three out of five again, the topic is settled at grade level.</p>
+      <p>That caps a topic at 10 or 15 questions. We call it the Scoring Window and we designed it for Framework. Teachers still get a level for every topic, and the class gets most of the period back.</p>
     </div>
   </div>
 </section>
 
-<!-- ───────── 5. What it costs to run ───────── -->
-<section class="pitch-sec" id="cost">
+<!-- ───────── 5. Assignments ───────── -->
+<section class="pitch-sec" id="assignments">
   <div class="grid">
     <div class="pitch-head reveal">
       <p class="pitch-num">05</p>
+      <h2>Four fields, not a form.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">Teachers told us making an assignment eats more time than anything else they do in software.</p>
+      <p>In the gradebook most schools run, a new assignment is a long form of dropdowns across five tabs, and most of those dropdowns get the same answer every single time. Four things actually change, so four things are what you type: the title, the class, the due date and the questions. Points, category, grading period, late policy and who can see it come from the class settings. They are listed on the same screen, and any of them can be changed.</p>
+      <p>Once it is due, that screen becomes the result. 26 of 28 turned in, average 81%, question 4 missed most, three students worth a look.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 6. Curriculum ───────── -->
+<section class="pitch-sec" id="curriculum">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">06</p>
+      <h2>Your lessons stay yours.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">We do not hand a school a curriculum to switch to.</p>
+      <p>Teachers upload the lessons they already have, or import them from the tools they are already in. Each one keeps a label saying where it came from, and importing the same lesson twice does not create a duplicate.</p>
+      <p>Every lesson is filed under the topic it teaches, and topics are what the rest of the app runs on: quizzes, homework, the adaptive test and the reports. When a report says the class is weakest on word problems, the lessons for word problems are already grouped under it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 7. Ask ───────── -->
+<section class="pitch-sec" id="ask">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">07</p>
+      <h2>Ask, out loud if you want.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">Between classes there is no time to dig through a gradebook, so a teacher can type a question or say it into the mic.</p>
+      <ul class="pitch-list">
+        <li><b>“Who is struggling with word problems?”</b> The four students below grade level, with their scores.</li>
+        <li><b>“Who hasn't turned in Homework 12?”</b> The list, with every assignment each student is missing.</li>
+        <li><b>“Which topic should I reteach?”</b> The weakest topic first, with the class average for the others beside it.</li>
+        <li><b>“How is Maya doing?”</b> Her overall score, her trend, and each topic.</li>
+      </ul>
+      <p>No AI model writes those answers. They are looked up in that class's grades, which is why they cannot be invented.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 8. The tutor ───────── -->
+<section class="pitch-sec" id="tutor">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">08</p>
+      <h2>A tutor that will not give the answer.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">The tutor gives hints and asks questions that point a student in the right direction.</p>
+      <p>Ask it outright for the answer and it says no and gives the next hint. Guess at a number and it will not confirm the guess either; it asks the student to put the number back into the question and see whether it works. If a final answer ever slips through, it is blocked, logged, and shown to the teacher.</p>
+      <p>It stays off until a teacher switches it on, for one assignment and one window of time, and the teacher can take it back. The tutor on our How it works page runs its hints in your browser with no model behind it, so you can argue with it yourself.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 9. The smaller jobs ───────── -->
+<section class="pitch-sec" id="also">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">09</p>
+      <h2>The small jobs a computer should already be doing.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <ul class="pitch-list">
+        <li><b>Homework grades itself.</b> Work done in Framework is graded when it is turned in, and the teacher only reads the answers that need a person.</li>
+        <li><b>The calendar fills itself in.</b> Set a quiz or a due date once and it shows up on the class calendar, for the teacher and for every student.</li>
+        <li><b>Attendance is designed and not built.</b> Tap whoever is missing and everyone else is marked present. It is the next thing we build.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 10. Side by side ───────── -->
+<section class="pitch-sec" id="compare">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">10</p>
+      <h2>The same school day, both ways.</h2>
+    </div>
+    <div class="pitch-body pitch-body--wide reveal">
+      <p class="pitch-first">Most school software asks the teacher to fit the tool.</p>
+      <table class="compare">
+        <thead><tr><th scope="col"><span class="sr-only">What</span></th><th scope="col">Most school software</th><th scope="col">Framework</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Where things live</th><td>Several apps, each with its own sign-in</td><td>One app, one sign-in</td></tr>
+          <tr><th scope="row">After a test</th><td>A score and a level</td><td>The weak topic, the missed questions, and who to check in with</td></tr>
+          <tr><th scope="row">Finding a student's level</th><td>A long test, the same length for every student</td><td>Stops when the level is clear: 10 or 15 questions a topic</td></tr>
+          <tr><th scope="row">A new assignment</th><td>A long form, filled in from scratch</td><td>Four fields. The rest comes from class settings</td></tr>
+          <tr><th scope="row">Curriculum</th><td>You fit your lessons to the tool</td><td>Yours, uploaded or imported</td></tr>
+          <tr><th scope="row">Reaching a student</th><td>A different app</td><td>A check-in from the same screen that showed the problem</td></tr>
+          <tr><th scope="row">AI</th><td>Varies by tool</td><td>Off until a teacher turns it on, for one assignment</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 11. The rules ───────── -->
+<section class="pitch-sec" id="rules">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">11</p>
+      <h2>Four rules we wrote down before we wrote any code.</h2>
+    </div>
+    <div class="pitch-body pitch-body--wide reveal">
+      <p class="pitch-first">A district's first questions are about data, so these came first for us too.</p>
+      <ol class="rules">
+        <li><h3>AI is off unless a teacher turns it on.</h3><p>It gets switched on for one assignment and one window of time, and the teacher can take it back. Every part of Framework works with AI off.</p><p class="demo" aria-hidden="true"><i class="toggle"></i><span><b>Off</b><b>On for Homework 12, until Fri 3:00 pm</b></span></p></li>
+        <li><h3>Student data is never sold.</h3><p>It is not sold and it is not used for advertising. We only collect what the app needs to run, and each piece has an owner, a rule for who can see it and a rule for when it's deleted.</p></li>
+        <li><h3>It has to work every day.</h3><p>Framework runs in the browser on a school Chromebook with nothing to install. Reliability comes before new features.</p></li>
+        <li><h3>Nobody profits from it.</h3><p>Framework Education is a nonprofit. Money goes to running the platform, so that schools that can't afford the alternatives can use it too.</p></li>
+      </ol>
+      <div class="standards">
+        <h3>Standards we hold ourselves to</h3>
+        <p>The laws we comply with now, and the independent reviews that will be done before any school uses Framework with real students.</p>
+        <ul>
+          <li><b>FERPA</b><span>The federal law on student education records</span><em>Always comply</em></li>
+          <li><b>COPPA</b><span>The federal law on data from children under 13</span><em>Always comply</em></li>
+          <li><b>Washington SUPER Act</b><span>Our state's student data privacy law</span><em>Always comply</em></li>
+          <li><b>WCAG 2.2 AA</b><span>Accessibility for every student and teacher</span><em>Always comply</em></li>
+          <li><b>iKeepSafe FERPA and COPPA</b><span>Independent privacy certification for school software</span><em>Before launch</em></li>
+          <li><b>1EdTech TrustEd Apps</b><span>Data privacy review used by districts</span><em>Before launch</em></li>
+          <li><b>SOC 2 Type II</b><span>An audit of security controls over time</span><em>Before launch</em></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 12. What it costs ───────── -->
+<section class="pitch-sec" id="cost">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">12</p>
       <h2>What it costs to run.</h2>
     </div>
     <div class="pitch-body reveal">
       <p class="pitch-figure"><b>Under $4</b><span>a month, for the whole service</span></p>
-      <p>Framework Education is a nonprofit, and it is built by students. The only running cost today is what the servers charge: the app, the sign-in, the staff tools and the data.</p>
-      <p>That is not a boast about engineering. It is the reason a school that cannot afford a per-student licence can still be a real customer.</p>
+      <p>Framework Education is a nonprofit and the people building it are students, so the only bill is the servers: the app, the sign-in, the staff tools and the data. Anything that does come in goes to running the platform.</p>
+      <p>We say it because of what it makes possible. A school that cannot pay a per-student licence is not a lost cause for us; it is just another school.</p>
     </div>
   </div>
 </section>
 
-<!-- ───────── 6. Where it goes ───────── -->
-<section class="pitch-sec" id="road">
+<!-- ───────── 13. Where it is ───────── -->
+<section class="pitch-sec" id="where">
   <div class="grid">
     <div class="pitch-head reveal">
-      <p class="pitch-num">06</p>
-      <h2>A pitch is not a launch. The next step is a pilot.</h2>
+      <p class="pitch-num">13</p>
+      <h2>Where it actually is today.</h2>
     </div>
     <div class="pitch-body reveal">
+      <p class="pitch-first">Framework is a working prototype, and no class has used it for real yet.</p>
+      <p>Everything above is built and you can click through it, but it runs on made-up students, because made-up students are the only ones we are willing to practise on. Attendance is not built. The links to other school systems run on stand-in data until a district approves a real connection.</p>
       <ol class="road">
-        <li><b>Now</b><span>The app and the staff tools are built and running.</span></li>
-        <li><b>Spring 2027</b><span>Two or three Bellevue classrooms, weekly check-ins, and a written account of what teachers used and what they ignored.</span></li>
-        <li><b>Fall 2027</b><span>Every school in the district, if the pilot earns it.</span></li>
-        <li><b>2028</b><span>The paperwork districts ask for: FERPA, COPPA, the national student data privacy agreement, an accessibility report. Then the rest of Washington.</span></li>
-        <li><b>2029</b><span>Any school in the country can sign up and be teaching with it inside a week.</span></li>
+        <li><b>Now</b><span>The app, the staff tools and this site are running on invented data.</span></li>
+        <li><b>Next</b><span>Teachers at our school use it properly and tell us what to cut.</span></li>
+        <li><b>Spring 2027</b><span>One classroom, one grading period, with weekly check-ins and a written account of what got used and what got ignored.</span></li>
+        <li><b>Before any real student data</b><span>iKeepSafe, 1EdTech TrustEd Apps and SOC 2 Type II, plus whatever the district's own review asks for.</span></li>
+        <li><b>After that</b><span>The rest of the district, then schools outside it, as fast as support can keep up and no faster.</span></li>
       </ol>
-      <p>Each step has to be earned by the one before it. We would rather be in three classrooms that work than thirty that do not.</p>
     </div>
   </div>
 </section>
 
-<!-- ───────── 7. The ask ───────── -->
+<!-- ───────── 14. The ask ───────── -->
 <section class="pitch-sec" id="asking">
   <div class="grid">
     <div class="pitch-head reveal">
-      <p class="pitch-num">07</p>
+      <p class="pitch-num">14</p>
       <h2>What we are asking for.</h2>
     </div>
     <div class="pitch-body reveal">
       <p class="pitch-first">Three things, in this order.</p>
       <ul class="pitch-list">
-        <li><b>A classroom.</b> One teacher, one class, one grading period.</li>
-        <li><b>A review.</b> Send the privacy and security questions early, not after a pilot.</li>
-        <li><b>Funding, eventually,</b> so that support does not depend on students' free periods.</li>
+        <li><b>A classroom.</b> One teacher, one class, one grading period. We will sit in on it and fix what breaks.</li>
+        <li><b>The privacy questions, early.</b> Send the district's list now and we will answer it in writing, before anyone has spent a term on a pilot.</li>
+        <li><b>Funding, eventually.</b> Support for a school should not depend on who has a free period that day.</li>
       </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 15. Questions ───────── -->
+<section class="pitch-sec" id="faq">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">15</p>
+      <h2>Questions we get.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <div class="faq">
+        <details open><summary>Can my class use it today?</summary><p>Not yet. Framework is a working prototype that runs on made-up student data. The next steps are feedback from teachers and then a small trial in one classroom.</p></details>
+        <details><summary>Does it replace the gradebook our school already has?</summary><p>It doesn't have to. Grades and assignments that live in other systems are pulled in and labelled with where they came from, so a school can keep its system of record.</p></details>
+        <details><summary>Does it use AI?</summary><p>Only where a teacher switches it on, for one assignment and a set time. The tutor gives hints and is blocked from giving final answers. The Ask box and the test analysis don't use an AI model at all.</p></details>
+        <details><summary>What happens to student data?</summary><p>It is never sold and never used for advertising. The app collects only what it needs to run, and every piece has an owner, a rule for who can see it and a rule for when it is deleted.</p></details>
+        <details><summary>What isn't built yet?</summary><p>Attendance is planned and not built. The links to other school systems run on stand-in data for now, until a district approves a real connection.</p></details>
+        <details><summary>Who is behind it?</summary><p>Students at a school in the Bellevue School District. Framework Education is a nonprofit.</p></details>
+      </div>
     </div>
   </div>
 </section>
@@ -230,7 +386,7 @@
     </nav>
     <nav class="foot-links" aria-label="About">
       <strong>About</strong>
-      <a href="./#mission">Our mission</a><a href="how-it-works.html#compare">How it compares</a><a href="how-it-works.html#rules">Privacy and security</a><a href="how-it-works.html#faq">FAQ</a><a href="mailto:contact@frameworked.tech">contact@frameworked.tech</a>
+      <a href="./#mission">Our mission</a><a href="#compare">How it compares</a><a href="#rules">Privacy and security</a><a href="#faq">Questions</a><a href="mailto:contact@frameworked.tech">contact@frameworked.tech</a>
     </nav>
   </div>
 </footer>

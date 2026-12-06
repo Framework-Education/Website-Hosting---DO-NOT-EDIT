@@ -525,7 +525,11 @@ html:not(.js) [data-until] { display: none; }
 .pitch-sec { padding-block: clamp(44px, 7vh, 88px); border-top: 1px solid var(--hairline); }
 .pitch-sec .grid { row-gap: clamp(18px, 3vh, 32px); }
 .pitch-head { grid-column: 1 / span 5; align-self: start; }
+/* Most of the case is a column of prose; the table and the rule cards take the full width. */
 .pitch-body { grid-column: 7 / -1; max-width: 46em; display: grid; gap: clamp(12px, 1.6vh, 20px); }
+.pitch-body--wide { grid-column: 5 / -1; max-width: none; justify-items: start; }
+.pitch-body--wide .compare, .pitch-body--wide .rules, .pitch-body--wide .standards { margin-top: clamp(6px, 1vh, 12px); }
+.pitch-body .faq { width: 100%; }
 @media (min-width: 1101px) { .pitch-head { position: sticky; top: 100px; } }
 .pitch-num { font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .14em; color: var(--gold); margin-bottom: clamp(10px, 1.6vh, 18px); font-variant-numeric: tabular-nums; }
 .pitch-body p { color: var(--muted); }
