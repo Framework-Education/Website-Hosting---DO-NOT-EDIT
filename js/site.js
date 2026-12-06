@@ -108,7 +108,13 @@
         const end = after ? after.section.getBoundingClientRect().top : start + here.section.offsetHeight;
         pos = own + clamp((mark - start) / Math.max(1, end - start));
       }
-      links.forEach((link, n) => link.a.style.setProperty('--near', Math.max(0, 1 - Math.abs(pos - (n + 0.5)) * 1.2).toFixed(3)));
+      // Inside its part a name stays at full size. Only near the edge between two parts do they
+      // trade places: one shrinks and fades as the other grows. EDGE is how much of a part that takes.
+      const EDGE = 0.12, ease = (v) => v * v * (3 - 2 * v);
+      links.forEach((link, n) => {
+        const rise = clamp((pos - (n - EDGE)) / (2 * EDGE)), fall = clamp((n + 1 + EDGE - pos) / (2 * EDGE));
+        link.a.style.setProperty('--near', ease(Math.min(rise, fall)).toFixed(3));
+      });
       // Before the first section, Next goes to it.
       nextLink = links[here ? links.indexOf(here) + 1 : 0] || null;
       nextButton.hidden = !nextLink;
