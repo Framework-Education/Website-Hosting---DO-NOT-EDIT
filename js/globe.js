@@ -16,7 +16,6 @@
 
   // The still version of the page (see the script at the top of index.html):
   // the globe does not spin, and it glides gently between its positions.
-  const reduced = !document.documentElement.classList.contains('motion');
 
   // Where the globe sits for each section: [x, y, radius, strength, light].
   // x and y are fractions of the window, radius is a fraction of its height,
@@ -183,6 +182,8 @@
     if (document.hidden) return;
     const dt = Math.min(0.05, (time - last) / 1000);
     last = time;
+    // Read every frame, because the Animation switch changes it without reloading the page.
+    const reduced = !document.documentElement.classList.contains('motion');
 
     const want = target();
     let moving = false;

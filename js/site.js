@@ -8,12 +8,14 @@
 // 2. Elements are drawn at a fixed width and scaled to the largest size that fits.
 // 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
 // 4. The header: which section you are in, the Animation switch, light and dark.
-// 5. Ask: the voice demo plays one question per claim as you scroll; the buttons choose one.
+// 5. Ask: while the section is pinned, the question is typed as you scroll and the
+//    answer follows it. The buttons play one on their own.
 // How a change looks is decided in css/site.css.
 (() => {
   const root = document.documentElement;
-  const motion = root.classList.contains('motion');
+  let motion = root.classList.contains('motion');
   const wide = window.matchMedia('(min-width: 901px)');
+  const pinned = () => motion && wide.matches;
   const clamp = (v) => Math.min(1, Math.max(0, v));
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
@@ -31,10 +33,9 @@
       const late = part.dataset.until !== undefined && state > +part.dataset.until;
       part.classList.toggle('off', early || late);
     }
-    if (story.el.id === 'ask' && !all) askAt(state);
   }
-  // Filled in further down: in the Ask section, each claim plays its own question.
-  let askAt = () => {};
+  // Filled in further down: the Ask section follows the scroll more closely than the others.
+  let askScroll = () => {};
 
   // ── 4. Header: where you are ──
   const bar = document.querySelector('.bar');
@@ -43,13 +44,16 @@
   let queued = false;
   function update() {
     queued = false;
-    const pinned = motion && wide.matches;
+    const pin = pinned();
     for (const story of stories) {
       const last = story.steps.length - 1;
-      if (!pinned) { show(story, last, true); continue; }
+      if (!pin) { show(story, last, true); continue; }
       const box = story.el.getBoundingClientRect();
-      const through = clamp(-box.top / Math.max(1, box.height - window.innerHeight));
-      show(story, Math.min(last, Math.floor(through * story.steps.length)), false);
+      // "at" counts claims: 2.5 is halfway through the third.
+      const at = clamp(-box.top / Math.max(1, box.height - window.innerHeight)) * story.steps.length;
+      const state = Math.min(last, Math.floor(at));
+      show(story, state, false);
+      if (story.el.id === 'ask') askScroll(state, Math.min(1, at - state), clamp(1 - box.top / window.innerHeight));
     }
     bar.classList.toggle('scrolled', window.scrollY > 8);
     let here = null;
@@ -60,21 +64,28 @@
 
   // ── 2. Elements are scaled to fit ──
   // Each element has a width it was drawn for. It is scaled to fill its column, and
-  // in a pinned section it is also kept short enough to stay inside the window.
+  // beside a story it is also kept short enough to stay inside the window.
+  // An element that grows as its story goes on is measured in its last state.
   const NARROW = { 'one-app': 640, testing: 560, adaptive: 520, assignments: 480, curriculum: 420, ask: 440, 'tutor-section': 400, also: 380 };
   function fit() {
+    root.classList.add('measuring');
+    const kept = stories.map((story) => story.el.dataset.state);
+    stories.forEach((story) => { story.el.dataset.state = story.steps.length - 1; });
     for (const panel of $$('.sticky')) {
       const section = panel.closest('section');
       const drawn = wide.matches ? +panel.dataset.w : (NARROW[section.id] || +panel.dataset.w);
       const column = panel.parentElement.clientWidth;
       panel.style.setProperty('--w', drawn);
       let scale = Math.min(column / drawn, wide.matches ? 1.9 : 1);
-      if (wide.matches && motion && section.hasAttribute('data-story')) {
+      if (wide.matches && section.hasAttribute('data-story')) {
         panel.style.setProperty('--fit', '1');
         scale = Math.min(scale, (window.innerHeight - 68 - 40) / panel.getBoundingClientRect().height);
       }
       panel.style.setProperty('--fit', Math.max(0.3, scale).toFixed(3));
     }
+    stories.forEach((story, n) => { if (kept[n] === undefined) delete story.el.dataset.state; else story.el.dataset.state = kept[n]; });
+    void root.offsetHeight;
+    root.classList.remove('measuring');
   }
 
   window.addEventListener('scroll', queue, { passive: true });
@@ -92,30 +103,76 @@
       if (t < 1) requestAnimationFrame(tick);
     })(started);
   }
-  if (motion && 'IntersectionObserver' in window) {
-    const seen = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('in');
-        seen.unobserve(entry.target);
-        const number = entry.target.querySelector('[data-count]');
-        if (number) count(number);
-      }
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    $$('.reveal').forEach((el) => seen.observe(el));
-  } else {
-    $$('.reveal').forEach((el) => el.classList.add('in'));
+  const reveals = $$('.reveal');
+  const seen = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('in');
+      seen.unobserve(entry.target);
+      const number = entry.target.querySelector('[data-count]');
+      if (number && motion) count(number);
+    }
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
+  // With animation on, anything still below the window waits to be scrolled to.
+  // Everything else is simply there.
+  function arm(fresh) {
+    for (const el of reveals) {
+      const waits = motion && seen && (fresh || el.getBoundingClientRect().top > window.innerHeight);
+      if (waits) { el.classList.remove('in'); seen.observe(el); }
+      else { el.classList.add('in'); if (seen) seen.unobserve(el); }
+    }
   }
+  arm(true);
 
   // ── 4. Header: the two switches ──
-  // Both reload the page, so everything starts again in the right state.
-  for (const box of $$('[data-motion-switch]')) {
+  // The Animation switch changes the page where it stands. The visitor stays on the
+  // claim they were reading: pinned sections unpin into a list, or the other way round.
+  const sections = $$('main > section');
+  function place() {
+    let section = sections[0];
+    for (const s of sections) if (s.getBoundingClientRect().top <= window.innerHeight * 0.4) section = s;
+    const story = stories.find((s) => s.el === section);
+    if (!story) return { section, into: -section.getBoundingClientRect().top };
+    let step = 0;
+    if (pinned()) step = Math.max(0, story.state);
+    else story.steps.forEach((el, n) => { if (el.getBoundingClientRect().top <= window.innerHeight * 0.45) step = n; });
+    return { section, story, step };
+  }
+  function goTo(mark) {
+    const top = window.scrollY + mark.section.getBoundingClientRect().top;
+    if (!mark.story) return window.scrollTo(0, top + mark.into);
+    if (pinned()) return window.scrollTo(0, top + (mark.section.offsetHeight - window.innerHeight) * (mark.step + 0.5) / mark.story.steps.length);
+    const step = mark.story.steps[mark.step];
+    window.scrollTo(0, Math.max(top - 68, window.scrollY + step.getBoundingClientRect().top - window.innerHeight * 0.28));
+  }
+  const main = document.getElementById('main');
+  const boxes = $$('[data-motion-switch]');
+  let switching = false;
+  async function setMotion(on) {
+    if (switching || on === motion) return;
+    switching = true;
+    try { localStorage.setItem('fw-motion', on ? 'on' : 'off'); } catch (e) {}
+    boxes.forEach((box) => { box.checked = on; });
+    const mark = place();
+    // A short fade covers the change of layout. It is done with the Web Animations
+    // API so it still plays when the page's own animation is switched off.
+    const fade = main.animate ? main.animate({ opacity: [1, 0] }, { duration: 160, easing: 'ease-in', fill: 'forwards' }) : null;
+    if (fade) await fade.finished.catch(() => {});
+    motion = on;
+    root.classList.toggle('motion', on);
+    for (const story of stories) story.state = -1;
+    askRest();
+    fit();
+    update();
+    goTo(mark);
+    update();
+    arm(false);
+    if (fade) { fade.cancel(); main.animate({ opacity: [0, 1] }, { duration: 320, easing: 'ease-out' }); }
+    switching = false;
+  }
+  for (const box of boxes) {
     box.checked = motion;
-    box.addEventListener('change', () => {
-      try { localStorage.setItem('fw-motion', box.checked ? 'on' : 'off'); } catch (e) {}
-      window.scrollTo(0, 0);
-      location.reload();
-    });
+    box.addEventListener('change', () => setMotion(box.checked));
   }
   const dark = root.dataset.theme === 'dark';
   for (const button of $$('[data-theme-switch]')) {
@@ -145,9 +202,13 @@
   const heard = document.getElementById('ask-text');
   const answer = document.getElementById('ask-answer');
   const buttons = $$('#asks button');
-  let timers = [], at = 0, visible = false, played = false;
+  // filled: which example's answer is in the box. chosen: true after a button is
+  // pressed, until the visitor scrolls on to the next claim.
+  let timers = [], filled = 0, chosen = false, claim = -1, visible = false, played = false;
 
-  function fill(example) {
+  function fill(n) {
+    const example = EXAMPLES[n];
+    filled = n;
     const lead = answer.querySelector('.ask-lead');
     lead.textContent = '';
     const strong = document.createElement('b');
@@ -155,9 +216,9 @@
     lead.append(strong, example.lead[1]);
     const list = answer.querySelector('ul');
     list.textContent = '';
-    example.rows.forEach(([name, tag, value], n) => {
+    example.rows.forEach(([name, tag, value], row) => {
       const li = document.createElement('li');
-      li.style.setProperty('--n', n);
+      li.style.setProperty('--n', row);
       const label = document.createElement('span');
       label.textContent = name;
       li.append(label);
@@ -173,33 +234,60 @@
       list.append(li);
     });
   }
+  const press = (n) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
 
+  // Played on a clock: when a button is pressed, and where the section is not pinned.
   function play(n) {
-    timers.forEach(clearTimeout);
-    timers = [];
-    at = n;
+    stop();
+    press(n);
     const text = buttons[n].textContent;
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
-    if (!motion) { heard.textContent = text; fill(EXAMPLES[n]); return; }
+    if (!motion) { heard.textContent = text; fill(n); return; }
     // The mic listens while the question is spoken, then the answer arrives.
     voice.classList.remove('answered');
     voice.classList.add('listening');
     heard.textContent = '';
     for (let c = 1; c <= text.length; c++) timers.push(setTimeout(() => { heard.textContent = text.slice(0, c); }, 250 + c * 42));
     const spoken = 250 + text.length * 42;
-    timers.push(setTimeout(() => { fill(EXAMPLES[n]); voice.classList.remove('listening'); voice.classList.add('answered'); }, spoken + 450));
+    timers.push(setTimeout(() => { fill(n); voice.classList.remove('listening'); voice.classList.add('answered'); }, spoken + 450));
   }
-  buttons.forEach((button, n) => button.addEventListener('click', () => play(n)));
-  // Scrolling through the pinned Ask section plays one question per claim. The first
-  // one waits until the demo is actually on screen.
-  askAt = (state) => {
-    at = state;
-    if (visible) { played = true; play(state); }
+  buttons.forEach((button, n) => button.addEventListener('click', () => { chosen = true; play(n); }));
+
+  // Played by the scroll: through each claim the question is typed out, and once it
+  // is whole the answer arrives. Scrolling back undoes it. The first question starts
+  // while the section is still coming up the window, so it is not an empty box.
+  askScroll = (state, through, arrived) => {
+    if (state !== claim) { claim = state; chosen = false; stop(); }
+    if (chosen) return;
+    const first = state === 0;
+    const at = first ? (arrived + through) / 2 : through;
+    const from = first ? 0.25 : 0.06, to = first ? 0.62 : 0.46;
+    const text = buttons[state].textContent;
+    const done = at >= to + 0.06;
+    press(state);
+    heard.textContent = text.slice(0, Math.round(clamp((at - from) / (to - from)) * text.length));
+    if (done && filled !== state) fill(state);
+    voice.classList.toggle('listening', !done);
+    voice.classList.toggle('answered', done);
   };
-  if (motion && 'IntersectionObserver' in window) {
+  // Standing still: the first question with its answer, as the page is written.
+  function askRest() {
+    stop();
+    chosen = false;
+    claim = -1;
+    played = false;
+    press(0);
+    heard.textContent = buttons[0].textContent;
+    fill(0);
+    voice.classList.remove('listening');
+    voice.classList.add('answered');
+  }
+  // On a narrow screen nothing is pinned, so the first question plays once when the demo is on screen.
+  if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !played) { played = true; play(at); }
+      if (visible && motion && !pinned() && !played) { played = true; play(0); }
     }, { threshold: 0.4 }).observe(voice);
   }
+  update();
 })();
