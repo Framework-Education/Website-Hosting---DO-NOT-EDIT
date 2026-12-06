@@ -3,13 +3,19 @@
 //    scrolls through it. How far through they are picks which claim shows on the left
 //    and which state the element on the right is in. Inside the element, data-from="2"
 //    means "from the third claim on" and data-until="1" means "up to the second".
+//    A fraction places a part inside a claim: data-from="1.5" is halfway through the
+//    second. So the parts of an element arrive one at a time as the visitor scrolls,
+//    and leave again when they scroll back. The same number is given to the stylesheet
+//    as --at, for the few things that are drawn by the scroll directly.
 //    Without animation, or on a narrow screen, nothing is pinned: the claims are
 //    stacked and the element shows its last state.
 // 2. Elements are drawn at a fixed width and scaled to the largest size that fits.
 // 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
+//    Lists and rows lower down the page arrive one item at a time with the scroll.
 // 4. The header: which section you are in, the Animation switch, light and dark.
 // 5. Ask: while the section is pinned, the question is typed as you scroll and the
-//    answer follows it. The buttons play one on their own.
+//    answer follows it. The buttons play one on their own. The tutor (js/tutor.js)
+//    is played by the scroll in the same way.
 // How a change looks is decided in css/site.css.
 (() => {
   const root = document.documentElement;
@@ -20,22 +26,47 @@
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
   // ── 1. Stories ──
-  const stories = $$('[data-story]').map((el) => ({ el, steps: $$('.step', el), parts: $$('[data-from], [data-until]', el), state: -1 }));
-  for (const list of $$('.sw-row p, .checks, .week, .seats, .f-col .rows, .trio, .rules, .faq, .standards ul, .compare tbody, #tutor .p-body')) $$(':scope > *, :scope b', list).forEach((item, n) => item.style.setProperty('--n', n));
+  // A whole number in data-until means "to the end of that claim".
+  const stories = $$('[data-story]').map((el) => ({
+    el, steps: $$('.step', el), state: -1, at: -1,
+    parts: $$('[data-from], [data-until]', el).map((part) => {
+      const until = part.dataset.until === undefined ? Infinity : +part.dataset.until;
+      return { el: part, from: part.dataset.from === undefined ? -Infinity : +part.dataset.from, until: Number.isInteger(until) ? until + 1 : until, off: null };
+    }),
+  }));
 
-  function show(story, state, all) {
+  // "at" counts claims: 2.5 is halfway through the third.
+  function show(story, at, all) {
+    const state = Math.min(story.steps.length - 1, Math.floor(at));
     story.steps.forEach((step, n) => step.classList.toggle('on', all || n === state));
-    if (state === story.state) return;
-    story.state = state;
-    story.el.dataset.state = state;
+    if (at === story.at) return;
+    story.at = at;
+    story.el.style.setProperty('--at', at.toFixed(3));
+    if (state !== story.state) { story.state = state; story.el.dataset.state = state; }
     for (const part of story.parts) {
-      const early = part.dataset.from !== undefined && state < +part.dataset.from;
-      const late = part.dataset.until !== undefined && state > +part.dataset.until;
-      part.classList.toggle('off', early || late);
+      const off = at < part.from || at >= part.until;
+      if (off !== part.off) { part.off = off; part.el.classList.toggle('off', off); }
     }
   }
-  // Filled in further down: the Ask section follows the scroll more closely than the others.
+  // Two elements are played by the scroll in more detail. Ask is filled in further down.
   let askScroll = () => {};
+  const tutor = window.fwTutor || { scroll() {}, rest() {} };
+
+  // Lists outside the stories: each item waits until the scroll has brought its list far enough up.
+  const lists = [['.trio', '.b-card, .checks li, .week b, .seats i'], ['.compare', 'tbody tr'], ['.rules', ':scope > li'], ['.standards', 'li'], ['.faq', 'details']]
+    .flatMap(([list, items]) => $$(list).map((el) => ({ el, items: $$(items, el), shown: -1 })));
+  for (const list of lists) for (const item of list.items) item.classList.add('seq');
+  function sequence() {
+    const vh = window.innerHeight;
+    for (const list of lists) {
+      const box = list.el.getBoundingClientRect();
+      const travel = Math.min(box.height, vh * 0.5) + vh * 0.25;
+      const shown = motion ? Math.floor(clamp((vh * 0.92 - box.top) / travel) * (list.items.length + 1)) : list.items.length;
+      if (shown === list.shown) continue;
+      list.shown = shown;
+      list.items.forEach((item, n) => item.classList.toggle('wait', n >= shown));
+    }
+  }
 
   // ── 4. Header: where you are ──
   const bar = document.querySelector('.bar');
@@ -47,14 +78,16 @@
     const pin = pinned();
     for (const story of stories) {
       const last = story.steps.length - 1;
-      if (!pin) { show(story, last, true); continue; }
+      if (!pin) { show(story, story.steps.length, true); continue; }
       const box = story.el.getBoundingClientRect();
-      // "at" counts claims: 2.5 is halfway through the third.
       const at = clamp(-box.top / Math.max(1, box.height - window.innerHeight)) * story.steps.length;
       const state = Math.min(last, Math.floor(at));
-      show(story, state, false);
+      show(story, at, false);
+      // For these two: the claim, how far through it, and how far the section has come up the window.
       if (story.el.id === 'ask') askScroll(state, Math.min(1, at - state), clamp(1 - box.top / window.innerHeight));
+      if (story.el.id === 'tutor-section') tutor.scroll(state, Math.min(1, at - state), clamp(1 - box.top / window.innerHeight));
     }
+    sequence();
     bar.classList.toggle('scrolled', window.scrollY > 8);
     let here = null;
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
@@ -160,8 +193,9 @@
     if (fade) await fade.finished.catch(() => {});
     motion = on;
     root.classList.toggle('motion', on);
-    for (const story of stories) story.state = -1;
+    for (const story of stories) story.at = -1;
     askRest();
+    tutor.rest();
     fit();
     update();
     goTo(mark);

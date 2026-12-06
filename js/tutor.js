@@ -1,10 +1,17 @@
-// The tutor in the hero.
+// The tutor.
 // This is the prototype's built-in tutor (src/lib/tutor/stub.ts in Prototype-V1),
 // carried over rule for rule: a fixed set of Socratic hints, no AI model and no
 // network. It never knows the answer and never works anything out. It asks the
 // kind of questions a good tutor asks, chosen by what sort of question it is
 // and how far into the conversation the student is.
 // Keep this file in step with stub.ts if the hints there change.
+//
+// The visitor does not type. There are four premade questions:
+// - While the section is pinned, js/site.js plays them in order as the visitor scrolls:
+//   the student asks, the tutor's reply is written out with the scroll, and at the end
+//   the student picks the answer. Scrolling back undoes it.
+// - Pressing one of the questions asks it there and then, until the next claim.
+// The replies always come from the rules below, never from a recording.
 (() => {
   const QUESTION = 'Solve: 2x + 1 = 9';
   const LIMIT = 20;   // messages per question, the same limit the app has
@@ -41,16 +48,21 @@
   }
 
   const talk = document.getElementById('tutor-talk');
-  const form = document.getElementById('tutor-form');
-  const input = document.getElementById('tutor-input');
-  const button = form.querySelector('button');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let sent = 0, tutorTurns = 0, waiting = false;
+  const buttons = [...document.querySelectorAll('#tutor-try button')];
+  const choices = [...document.querySelectorAll('#tutor .p-choices input')];
+  const EMPTY = talk.querySelector('.p-empty').textContent;
+  // The scroll plays the four questions in the order they are written, one per claim.
+  const ASKED = buttons.map((button) => button.textContent);
+  const REPLIES = ASKED.map((message, turn) => replyTo(message, turn));
+  const moving = () => document.documentElement.classList.contains('motion');
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  // chosen: true after a question is pressed, until the visitor scrolls to the next claim.
+  let sent = 0, tutorTurns = 0, waiting = false, chosen = false, claim = -1, drawn = '', timer = 0;
 
   function add(who, text) {
     const li = document.createElement('li');
-    if (who === 'wait') {
-      li.className = 'p-wait';
+    if (who === 'wait' || who === 'p-empty') {
+      li.className = who === 'wait' ? 'p-wait' : who;
       li.textContent = text;
     } else {
       li.className = who;
@@ -66,34 +78,67 @@
     return li;
   }
 
-  function send(text) {
-    const message = text.trim().slice(0, 500);
-    if (message === '' || waiting) return;
-    talk.querySelector('.p-empty')?.remove();
-    if (sent >= LIMIT) {
-      add('wait', `That is the limit of ${LIMIT} messages for one question.`);
-      return;
-    }
-    sent += 1;
-    add('you', message);
-    input.value = '';
-    const answer = replyTo(message, tutorTurns);
-    tutorTurns += 1;
-    const finish = () => { waiting = false; button.disabled = false; add('tutor', answer); };
-    // With reduced motion the reply is simply there; otherwise it takes a moment, as it does in the app.
-    if (still) { finish(); return; }
-    waiting = true;
-    button.disabled = true;
-    const thinking = add('wait', 'The tutor is thinking…');
-    setTimeout(() => { thinking.remove(); finish(); }, 650);
+  // Draw the played conversation: every exchange before this claim, then as much of this one as "at" allows.
+  function draw(state, asked, thinking, typed, picked) {
+    talk.replaceChildren();
+    for (let n = 0; n < state; n++) { add('you', ASKED[n]); add('tutor', REPLIES[n]); }
+    if (asked) add('you', ASKED[state]);
+    if (thinking) add('wait', 'The tutor is thinking…');
+    if (typed) add('tutor', REPLIES[state].slice(0, typed));
+    if (!talk.children.length) add('p-empty', EMPTY);
+    choices.forEach((choice, n) => { choice.checked = picked && n === 0; });
+    sent = state + (asked ? 1 : 0);
+    tutorTurns = state + (typed ? 1 : 0);
   }
 
-  form.addEventListener('submit', (event) => { event.preventDefault(); send(input.value); });
-  for (const example of document.querySelectorAll('#tutor-try button')) {
-    example.addEventListener('click', () => {
-      send(example.textContent);
-      // The examples sit above the app window, so bring the conversation into view.
-      document.getElementById('tutor').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
-    });
+  // Called by js/site.js while the section is pinned.
+  // state: which claim. through: how far through it, 0 to 1. arrived: how far the section has come up the window.
+  function scroll(state, through, arrived) {
+    if (state !== claim) { claim = state; chosen = false; clearTimeout(timer); waiting = false; }
+    if (chosen) return;
+    // The first question is asked while the section is still arriving, so the box is not empty for long.
+    const first = state === 0, at = first ? (arrived + through) / 2 : through;
+    const [ask, think, begin, whole] = first ? [0.3, 0.44, 0.52, 0.86] : [0.08, 0.2, 0.28, 0.7];
+    const reply = REPLIES[state];
+    const typed = Math.round(clamp((at - begin) / (whole - begin)) * reply.length);
+    const picked = state === ASKED.length - 1 && at >= 0.86;
+    const key = [state, at >= ask, at >= think && at < begin, typed, picked].join();
+    if (key === drawn) return;
+    drawn = key;
+    talk.setAttribute('aria-live', 'off');
+    draw(state, at >= ask, at >= think && at < begin, typed, picked);
   }
+
+  // Standing still: an empty conversation, ready for one of the questions.
+  function rest() {
+    clearTimeout(timer);
+    waiting = chosen = false;
+    claim = -1;
+    drawn = '';
+    draw(0, false, false, 0, false);
+  }
+
+  function send(message) {
+    if (waiting) return;
+    if (!chosen) {
+      // Finish whatever the scroll had half written, then carry on from there.
+      chosen = true;
+      if (claim >= 0) { const asked = sent > claim; draw(claim, asked, false, asked ? REPLIES[claim].length : 0, false); }
+    }
+    talk.setAttribute('aria-live', 'polite');
+    talk.querySelector('.p-empty')?.remove();
+    if (sent >= LIMIT) { add('wait', `That is the limit of ${LIMIT} messages for one question.`); return; }
+    sent += 1;
+    add('you', message);
+    const answer = replyTo(message, tutorTurns);
+    tutorTurns += 1;
+    // With animation off the reply is simply there; otherwise it takes a moment, as it does in the app.
+    if (!moving()) { add('tutor', answer); return; }
+    waiting = true;
+    const thinking = add('wait', 'The tutor is thinking…');
+    timer = setTimeout(() => { thinking.remove(); waiting = false; add('tutor', answer); }, 650);
+  }
+  buttons.forEach((button) => button.addEventListener('click', () => send(button.textContent)));
+
+  window.fwTutor = { scroll, rest };
 })();
