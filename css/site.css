@@ -581,12 +581,13 @@ html:not(.js) [data-until] { display: none; }
 .motion .scroll-cue svg { animation: cue 1.8s var(--ease) infinite; }
 @keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 .scroll-cue.gone { opacity: 0; pointer-events: none; }
-/* The line down the right edge. It does not follow the page's length evenly: the long pinned
-   stories move it faster and the plain sections at the end move it slower (js/site.js). */
-.progress { position: fixed; z-index: 45; right: clamp(8px, 1.2vw, 20px); top: calc(68px + 16px); bottom: 16px; width: 3px; border-radius: 3px; background: var(--hairline); pointer-events: none; }
-.progress i { position: absolute; inset: 0; border-radius: inherit; background: var(--gold); transform-origin: top; transform: scaleY(var(--p, 0)); }
-.progress b { position: absolute; left: 50%; top: calc(var(--at) * 100%); width: 9px; height: 9px; translate: -50% -50%; border-radius: 50%; background: var(--page); border: 2px solid var(--hairline); }
-.progress b.past { border-color: var(--gold); background: var(--gold); }
+/* The bar along the bottom of the window, filling from left to right. It does not follow the
+   page's length evenly: the long pinned stories move it faster and the plain sections at the
+   end move it slower (js/site.js). It replaces the browser's own scrollbar on this page. */
+html:has(.progress) { scrollbar-width: none; }
+html:has(.progress)::-webkit-scrollbar { display: none; }
+.progress { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; height: 5px; pointer-events: none; }
+.progress i { position: absolute; inset: 0; background: #e9c46a; transform-origin: left; transform: scaleX(var(--p, 0)); }
 
 /* ── Narrow screens: everything stacked ──────────── */
 @media (max-width: 900px) {
@@ -610,7 +611,6 @@ html:not(.js) [data-until] { display: none; }
   .hero--screen { min-height: 0; padding-block: clamp(32px, 6vh, 64px) 0; }
   /* The title is not a whole screen here, and the next part already shows below it. */
   .scroll-cue { display: none; }
-  .progress { right: 6px; bottom: 72px; width: 2px; }
   .closing { padding-block: clamp(32px, 6vh, 64px); }
   .hero--screen::before, .closing::before { inset: -6% -20%; background: radial-gradient(85% 62% at 50% 46%, var(--page) 0 56%, color-mix(in srgb, var(--page) 78%, transparent) 82%, transparent 100%); }
   .foot-brand { grid-column: 1 / -1; } .foot-links, .foot-links:first-of-type { grid-column: span 6; grid-template-columns: minmax(0, 1fr); }

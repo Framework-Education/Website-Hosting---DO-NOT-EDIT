@@ -98,7 +98,7 @@
   const cue = document.querySelector('[data-cue]');
   const progress = document.querySelector('[data-progress]');
   const PACE = { story: 1.3, title: 1, plain: 0.6 };
-  let spans = [], total = 1, ticks = [];
+  let spans = [], total = 1;
   function measureProgress() {
     if (!progress) return;
     const max = Math.max(1, root.scrollHeight - window.innerHeight);
@@ -113,16 +113,6 @@
       return span;
     });
     total = Math.max(1, sum);
-    // A dot on the line where each part listed on the left begins.
-    for (const tick of ticks) tick.dot.remove();
-    ticks = links.filter((link) => link.a.closest('.rail')).map((link) => {
-      const span = spans.find((s) => s.el === link.section);
-      const at = span ? span.from / total : 0;
-      const dot = document.createElement('b');
-      dot.style.setProperty('--at', at.toFixed(4));
-      progress.append(dot);
-      return { dot, at };
-    });
   }
   function drawProgress() {
     if (!progress || !spans.length) return;
@@ -135,7 +125,6 @@
       }
     }
     progress.style.setProperty('--p', p.toFixed(4));
-    for (const tick of ticks) tick.dot.classList.toggle('past', p >= tick.at - 0.001);
   }
 
   let queued = false;
