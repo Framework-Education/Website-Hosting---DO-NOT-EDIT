@@ -184,6 +184,9 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
 .claim p { color: var(--muted); }
 .claim h2 + p { margin-top: clamp(14px, 2vh, 24px); font-size: var(--t-lead); line-height: 1.5; }
 .claim p + p { margin-top: 12px; }
+/* One idea per screen: the question is big and the line under it is short and easy to take in. */
+.story .claim h2 { font-size: clamp(1.9rem, 2.7vw, 3rem); line-height: 1.06; letter-spacing: -0.02em; }
+.story .claim h2 + p { font-size: clamp(1.1rem, 1.35vw, 1.35rem); line-height: 1.45; color: var(--text); opacity: .82; }
 .step + .step { margin-top: 36px; }
 
 /* The element is drawn at a fixed width and scaled to fit (--w and --fit come from js/site.js). */

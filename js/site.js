@@ -83,6 +83,37 @@
       g.style.setProperty('--hold-top', `${Math.round(h <= room ? 68 + (room - h) / 2 : window.innerHeight - h - 24)}px`);
     }
   };
+  // One claim per scroll. While a section is pinned, a wheel or trackpad gesture moves to the
+  // next claim (or the one before) and nothing further until that gesture has ended, so a hard
+  // flick can't carry the page past text nobody has read. Leaving a section (up from its first
+  // claim, down from its last) is ordinary scrolling. Keys, the scrollbar and touch are untouched.
+  let stepAt = 0, lastWheel = 0, pull = 0;
+  window.addEventListener('wheel', (e) => {
+    if (!pinned() || e.ctrlKey) return;
+    const story = stories.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= 1 && b.bottom >= window.innerHeight - 1; });
+    if (!story) return;
+    const now = performance.now(), quiet = now - lastWheel;
+    lastWheel = now;
+    const box = story.el.getBoundingClientRect(), n = story.steps.length, dir = Math.sign(e.deltaY);
+    if (!dir) return;
+    const here = Math.min(n - 1, Math.floor(atOf(clamp(-box.top / Math.max(1, box.height - window.innerHeight)), n)));
+    // Still inside the gesture that made the last move: hold still.
+    if (now - stepAt < 700 || (now - stepAt < 1600 && quiet < 160)) { e.preventDefault(); return; }
+    const next = here + dir;
+    if (next < 0 || next >= n) return;
+    e.preventDefault();
+    if (quiet > 300) pull = 0;
+    pull += Math.abs(e.deltaY);
+    if (pull < 30) return;
+    pull = 0;
+    stepAt = now;
+    const top = window.scrollY + box.top;
+    const run = story.el.offsetHeight - window.innerHeight;
+    const goal = Math.round(top + run * progressOf(next + 0.5, n)), from = window.scrollY;
+    window.scrollTo({ top: goal, behavior: motion ? 'smooth' : 'instant' });
+    // If the glide never starts (a tab drawing no frames), go there directly: never stuck.
+    setTimeout(() => { if (Math.abs(window.scrollY - from) < 2 && Math.abs(goal - from) > 2) window.scrollTo({ top: goal, behavior: 'instant' }); }, 650);
+  }, { passive: false });
   measureFoot();
   // Once the footer comes into view the header slides away, and a button takes the visitor
   // back to the top, where the header comes back.
