@@ -97,6 +97,14 @@
   });
   document.body.append(toTop);
 
+  // Questions that open: opening one closes the others in the same list.
+  for (const item of $$('details')) {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return;
+      for (const other of item.parentElement.querySelectorAll(':scope > details[open]')) if (other !== item) other.open = false;
+    });
+  }
+
   // Anything that scrolls inside an element (the tutor's conversation) hides its scrollbar and gets
   // the same thin yellow bar instead, filling as it scrolls. Hidden while there is nothing to scroll.
   for (const box of $$('.p-talk')) {
