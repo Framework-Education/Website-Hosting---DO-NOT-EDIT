@@ -190,9 +190,6 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
    the reader knows how much is left, and the globe behind the page is turned right down. */
 .motion .story .step::before { content: attr(data-count); display: block; margin-bottom: 14px; font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .04em; color: var(--gold); }
 .tour #globe.ready { opacity: .28; }
-/* The line under each question appears word by word, quickly, as its claim arrives. */
-.motion .story .step p .w { opacity: .12; transition: opacity .25s ease; }
-.motion .story .step.on p .w { opacity: 1; transition: opacity .3s ease calc(.15s + var(--i) * 30ms); }
 .pitch-after { margin-top: 18px; color: var(--muted); }
 @media (min-width: 1101px) {
   .story > .grid > .claim { grid-column: 1 / span 5; padding-right: clamp(8px, 2vw, 32px); }
@@ -222,10 +219,6 @@ html:not(.js) [data-until] { display: none; }
 @media (min-width: 901px) {
   .section:not(.story) > .grid > .claim { align-self: start; position: sticky; top: calc(68px + 14vh); }
   .section:not(.story) > .grid > .evidence { align-self: start; }
-  /* .hold: once the whole section is on screen it freezes for a moment, then lets go. The empty
-     ::after is the length of the freeze; site.js sets --hold-top so the section stops where it fits. */
-  .motion .section.hold::after { content: ""; display: block; height: 50vh; }
-  .motion .section.hold > .grid { position: sticky; top: var(--hold-top, 68px); }
 }
 
 /* With animation off the claims are a list. The element stays beside them while they scroll past. */
@@ -632,6 +625,14 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 .to-top[hidden] { display: none; }
 .to-top svg { width: 28px; height: 28px; padding: 6px; box-sizing: content-box; border: 1px solid var(--control); border-radius: 999px; color: var(--text); background: var(--page); }
 .to-top:hover { color: var(--text); } .to-top:hover svg { border-color: var(--text); }
+/* How it works: back and forward one step, at the bottom right. */
+.arrows { position: fixed; z-index: 46; right: clamp(14px, 2vw, 28px); bottom: calc(5px + clamp(14px, 2.4vh, 28px)); display: flex; gap: 8px; }
+.arrows button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--control); border-radius: 999px; background: var(--page); color: var(--text); cursor: pointer; box-shadow: 0 2px 10px rgb(0 0 0 / .08); transition: border-color .2s ease, background .2s ease; }
+.arrows button:hover { border-color: #e9c46a; background: color-mix(in srgb, #e9c46a 18%, var(--page)); }
+.arrows button:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
+.arrows svg { width: 22px; height: 22px; }
+@media (max-width: 900px) { .arrows { display: none; } }
+@media (max-width: 900px) { .rules { grid-template-columns: minmax(0, 1fr); } }
 .motion .to-top svg { animation: cue-up 1.8s var(--ease) infinite; }
 @keyframes cue-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes rise { from { opacity: 0; } }
@@ -650,7 +651,7 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 html:has(.progress) { scrollbar-width: none; }
 html:has(.progress)::-webkit-scrollbar { display: none; }
 .progress { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; height: 5px; pointer-events: none; }
-.progress i { position: absolute; inset: 0; background: #e9c46a; transform-origin: left; transform: scaleX(var(--p, 0)); }
+.progress i { position: absolute; inset: 0; background: #e9c46a; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .45s ease; }
 
 /* ── Narrow screens: everything stacked ──────────── */
 @media (max-width: 900px) {
