@@ -194,6 +194,13 @@ html:not(.js) [data-until] { display: none; }
   .motion .story .step.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .12s; }
 }
 
+/* The sections after the stories: the text holds still on the left while the element scrolls
+   up past it on the right. */
+@media (min-width: 901px) {
+  .section:not(.story) > .grid > .claim { align-self: start; position: sticky; top: calc(68px + 14vh); }
+  .section:not(.story) > .grid > .evidence { align-self: start; }
+}
+
 /* With animation off the claims are a list. The element stays beside them while they scroll past. */
 @media (min-width: 901px) {
   html:not(.motion) .story .evidence { align-self: start; position: sticky; top: 88px; }
@@ -572,6 +579,15 @@ html:not(.js) [data-until] { display: none; }
 .foot-links strong { grid-column: 1 / -1; font-weight: 600; margin-bottom: 2px; }
 .foot-links a { color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
 .foot-links a:hover { color: var(--text); text-decoration: underline; }
+
+/* ── At the footer: the header slides away and a button goes back to the top ─────── */
+.bar { transition: border-color .2s, box-shadow .2s, transform .35s var(--ease); }
+.bar.away { transform: translateY(-100%); }
+.to-top { position: fixed; z-index: 46; left: 50%; bottom: 22px; translate: -50% 0; display: inline-flex; align-items: center; gap: 6px; height: 2.5rem; padding: 0 1rem 0 0.75rem; border: 1px solid var(--control); border-radius: 999px; background: var(--page); color: var(--text); font: 600 var(--t-meta)/1 var(--sans); box-shadow: var(--shadow); cursor: pointer; animation: rise .3s var(--ease); }
+.to-top[hidden] { display: none; }
+.to-top svg { width: 18px; height: 18px; }
+.to-top:hover { border-color: var(--text); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* ── How it works: the arrow down, and the progress line ─────── */
 /* The arrow sits at the foot of the title screen and goes once the page starts to move. */

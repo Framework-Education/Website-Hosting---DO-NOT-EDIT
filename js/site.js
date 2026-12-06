@@ -11,7 +11,7 @@
 //    stacked and the element shows its last state.
 // 2. Elements are drawn at a fixed width and scaled to the largest size that fits.
 // 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
-//    Lists and rows lower down the page arrive one item at a time with the scroll.
+//    In the sections after the stories the text holds still while the element scrolls past (CSS).
 // 4. The header: which section you are in, and light or dark. Whether the page moves at
 //    all is the device's own reduced-motion setting; there is no switch on the page.
 //    On the scrolling page the sections are listed down the left side in groups, with a Next button.
@@ -61,21 +61,6 @@
   let askScroll = () => {};
   const tutor = window.fwTutor || { scroll() {}, rest() {} };
 
-  // Lists outside the stories: each item waits until the scroll has brought its list far enough up.
-  const lists = [['.trio', '.b-card, .checks li, .week b, .seats i'], ['.compare', 'tbody tr'], ['.rules', ':scope > li'], ['.standards', 'li'], ['.faq', 'details']]
-    .flatMap(([list, items]) => $$(list).map((el) => ({ el, items: $$(items, el), shown: -1 })));
-  for (const list of lists) for (const item of list.items) item.classList.add('seq');
-  function sequence() {
-    const vh = window.innerHeight;
-    for (const list of lists) {
-      const box = list.el.getBoundingClientRect();
-      const travel = Math.min(box.height, vh * 0.5) + vh * 0.25;
-      const shown = motion ? Math.floor(clamp((vh * 0.92 - box.top) / travel) * (list.items.length + 1)) : list.items.length;
-      if (shown === list.shown) continue;
-      list.shown = shown;
-      list.items.forEach((item, n) => item.classList.toggle('wait', n >= shown));
-    }
-  }
 
   // ── 4. Header: where you are ──
   const bar = document.querySelector('.bar');
@@ -90,6 +75,19 @@
   const foot = document.querySelector('.foot');
   const measureFoot = () => { if (foot) root.style.setProperty('--foot', `${foot.offsetHeight}px`); };
   measureFoot();
+  // Once the footer comes into view the header slides away, and a button takes the visitor
+  // back to the top, where the header comes back.
+  const toTop = document.createElement('button');
+  toTop.type = 'button';
+  toTop.className = 'to-top';
+  toTop.hidden = true;
+  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to top';
+  toTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: motion ? 'smooth' : 'instant' });
+    history.replaceState(null, '', location.pathname + location.search);
+  });
+  document.body.append(toTop);
+  const atFoot = () => !!foot && foot.getBoundingClientRect().top < window.innerHeight - 4;
 
   // ── How it works: the arrow down, and the progress line ──
   // The line is not even. Each section moves it at its own pace per pixel scrolled: the long
@@ -144,8 +142,10 @@
       if (story.el.id === 'ask') askScroll(state, Math.min(1, at - state), clamp(1 - box.top / window.innerHeight));
       if (story.el.id === 'tutor-section') tutor.scroll(state, Math.min(1, at - state), clamp(1 - box.top / window.innerHeight));
     }
-    sequence();
     bar.classList.toggle('scrolled', window.scrollY > 8);
+    const end = atFoot();
+    bar.classList.toggle('away', end);
+    toTop.hidden = !end;
     let here = null;
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
     for (const link of links) link.a.classList.toggle('here', link === here);
