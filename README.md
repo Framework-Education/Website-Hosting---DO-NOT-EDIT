@@ -35,7 +35,7 @@ There is no build step and there are no outside libraries. What is in the files 
 
 ## Publishing
 
-The site is published with GitHub Pages from the `main` branch, at https://hemisphere-education.github.io/Website-Hosting---DO-NOT-EDIT/. This repository is public, so anyone can read these files. The app's code is in a separate, private repository.
+The site is published with GitHub Pages from the `main` branch, at https://frameworked.tech. The domain is set in the repository's Pages settings and its DNS records are at the registrar; the mail records there belong to Zoho and must not be changed. This repository is public, so anyone can read these files. The app's code is in a separate, private repository.
 
 ## Credits
 

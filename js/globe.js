@@ -4,7 +4,7 @@
 // shader draws it on one WebGL canvas fixed to the window; nothing is loaded from an
 // image. It turns as the visitor scrolls. Under the headline it is half and half;
 // behind the middle of the page it shows mostly its lined side, so it stays quiet
-// behind the content; by the last section the solid side has come all the way round.
+// behind the content; by the last section the solid side has come most of the way round.
 // Light mode and dark mode each have their own colours (PALETTES below).
 // No libraries. If WebGL is missing the canvas is removed. Without animation the
 // globe still follows the page from section to section, but it does not spin.
@@ -21,13 +21,13 @@
   // Where the globe sits for each section: [x, y, radius, strength, light].
   // x and y are fractions of the window, radius is a fraction of its height,
   // strength fades it into the background, and light picks where the sun is:
-  // 0 is half lit (the logo), 1 puts the sun behind the globe so only a thin
-  // bright edge and the grid lines show, 2 lights nearly all of it.
+  // 0 is half lit (the logo), 1 puts the sun behind the globe on the right, so the
+  // side under the text is grid lines and the solid part stays clear of it, 2 lights most of it.
   // The globe is on screen the whole way down. It starts half lit under the
   // headline, turns its dark side to the page so text stays readable on top
-  // of it, and is fully lit by the last section.
+  // of it, and is mostly lit by the last section.
   const HERO = { wide: [0.50, 1.41, 0.78, 1.00, 0], narrow: [0.5, 1.18, 0.44, 1.00, 0] };
-  const BEHIND = { wide: [0.68, 1.46, 0.84, 0.90, 1], narrow: [0.5, 1.34, 0.50, 0.55, 1] };
+  const BEHIND = { wide: [0.68, 1.40, 0.84, 1.00, 1], narrow: [0.5, 1.32, 0.50, 0.70, 1] };
   const POSES = { top: HERO, numbers: BEHIND, contact: { wide: [0.50, 1.24, 0.76, 1.00, 2], narrow: [0.5, 1.16, 0.44, 1.00, 2] } };
 
   const marks = Object.keys(POSES).map((id) => ({ el: document.getElementById(id), pose: POSES[id] })).filter((m) => m.el);
@@ -134,8 +134,8 @@
   // The two sets of colours. Light: a purple solid half and a paper half with purple
   // lines. Dark: the first site's colours, a pale lit half and a dark half with pale lines.
   const PALETTES = {
-    light: { cPage: '#f6f4ef', cSolid: '#6248b8', cSolidHi: '#8c75dc', cLined: '#ece8f3', cLine: '#5a3e9e', cRim: '#cfc5ee', cEdge: '#3b2a78', cAmounts: [0.6, 0.0, 0.3, 0.28] },
-    dark: { cPage: '#120b24', cSolid: '#cbbdf3', cSolidHi: '#ffffff', cLined: '#1e1439', cLine: '#cbbdf3', cRim: '#8266d4', cEdge: '#ffffff', cAmounts: [0.45, 0.9, 0.42, 0.3] },
+    light: { cPage: '#f6f4ef', cSolid: '#6248b8', cSolidHi: '#8c75dc', cLined: '#e6e0f2', cLine: '#5a3e9e', cRim: '#bfb2ea', cEdge: '#3b2a78', cAmounts: [0.85, 0.0, 0.5, 0.3] },
+    dark: { cPage: '#120b24', cSolid: '#cbbdf3', cSolidHi: '#ffffff', cLined: '#241846', cLine: '#cbbdf3', cRim: '#8f74e6', cEdge: '#ffffff', cAmounts: [0.62, 1.0, 0.55, 0.3] },
   };
   const palette = PALETTES[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'];
   for (const [name, value] of Object.entries(palette)) {
@@ -162,13 +162,19 @@
     const key = window.innerWidth <= 900 ? 'narrow' : 'wide';
     let at = 0;
     marks.forEach((m, n) => { if (m.el.getBoundingClientRect().top <= vh) at = n; });
-    const to = marks[at].pose[key];
+    let to = marks[at].pose[key];
     if (at === 0) return to;
+    if (mail && marks[at].el.id === 'contact') {
+      // At the end of the page the globe rises just below the email address, never behind it.
+      to = to.slice();
+      to[1] = (mail.getBoundingClientRect().bottom + 40) / vh + to[2];
+    }
     const from = marks[at - 1].pose[key];
     const t = ease(Math.min(1, Math.max(0, 1 - marks[at].el.getBoundingClientRect().top / vh)));
     return from.map((v, n) => v + (to[n] - v) * t);
   }
 
+  const mail = document.querySelector('.mail');
   const now = target().slice();
   let spin = 0, idle = 0, last = performance.now();
 
@@ -216,7 +222,7 @@
     gl.uniformMatrix3fv(U.uTurn, false, new Float32Array([...R[0], ...R[1], ...R[2]]));
 
     // Blend between the three sun positions described at the top of the file.
-    const SUNS = [[-0.9, 0.25, 0.22], [-0.75, -0.35, -0.6], [-0.3, 0.45, 0.85]];
+    const SUNS = [[-0.9, 0.25, 0.22], [0.88, -0.05, -0.3], [-0.85, 0.2, 0.42]];
     const k = Math.min(1.999, Math.max(0, now[4])), from = SUNS[Math.floor(k)], to = SUNS[Math.floor(k) + 1], f = k % 1;
     const sun = from.map((v, n) => v + (to[n] - v) * f);
     const len = Math.hypot(...sun);

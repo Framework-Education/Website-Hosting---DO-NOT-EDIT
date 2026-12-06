@@ -8,7 +8,7 @@
 // 2. Elements are drawn at a fixed width and scaled to the largest size that fits.
 // 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
 // 4. The header: which section you are in, the Animation switch, light and dark.
-// 5. Ask: the voice demo plays an example, and the buttons choose one.
+// 5. Ask: the voice demo plays one question per claim as you scroll; the buttons choose one.
 // How a change looks is decided in css/site.css.
 (() => {
   const root = document.documentElement;
@@ -19,7 +19,7 @@
 
   // ── 1. Stories ──
   const stories = $$('[data-story]').map((el) => ({ el, steps: $$('.step', el), parts: $$('[data-from], [data-until]', el), state: -1 }));
-  for (const list of $$('.sw-row p, .checks, .week, .seats')) $$(':scope > *, :scope b', list).forEach((item, n) => item.style.setProperty('--n', n));
+  for (const list of $$('.sw-row p, .checks, .week, .seats, .f-col .rows, .trio, .rules, .faq, .standards ul, .compare tbody, #tutor .p-body')) $$(':scope > *, :scope b', list).forEach((item, n) => item.style.setProperty('--n', n));
 
   function show(story, state, all) {
     story.steps.forEach((step, n) => step.classList.toggle('on', all || n === state));
@@ -31,7 +31,10 @@
       const late = part.dataset.until !== undefined && state > +part.dataset.until;
       part.classList.toggle('off', early || late);
     }
+    if (story.el.id === 'ask' && !all) askAt(state);
   }
+  // Filled in further down: in the Ask section, each claim plays its own question.
+  let askAt = () => {};
 
   // ── 4. Header: where you are ──
   const bar = document.querySelector('.bar');
@@ -142,7 +145,7 @@
   const heard = document.getElementById('ask-text');
   const answer = document.getElementById('ask-answer');
   const buttons = $$('#asks button');
-  let timers = [], auto = true, at = 0, visible = false;
+  let timers = [], at = 0, visible = false, played = false;
 
   function fill(example) {
     const lead = answer.querySelector('.ask-lead');
@@ -185,14 +188,18 @@
     for (let c = 1; c <= text.length; c++) timers.push(setTimeout(() => { heard.textContent = text.slice(0, c); }, 250 + c * 42));
     const spoken = 250 + text.length * 42;
     timers.push(setTimeout(() => { fill(EXAMPLES[n]); voice.classList.remove('listening'); voice.classList.add('answered'); }, spoken + 450));
-    timers.push(setTimeout(() => { if (auto && visible) play((n + 1) % EXAMPLES.length); }, spoken + 6500));
   }
-  buttons.forEach((button, n) => button.addEventListener('click', () => { auto = false; play(n); }));
+  buttons.forEach((button, n) => button.addEventListener('click', () => play(n)));
+  // Scrolling through the pinned Ask section plays one question per claim. The first
+  // one waits until the demo is actually on screen.
+  askAt = (state) => {
+    at = state;
+    if (visible) { played = true; play(state); }
+  };
   if (motion && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      const was = visible;
       visible = entry.isIntersecting;
-      if (visible && !was && auto) play(at);
+      if (visible && !played) { played = true; play(at); }
     }, { threshold: 0.4 }).observe(voice);
   }
 })();
