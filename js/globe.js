@@ -1,163 +1,228 @@
-// The globe: the one element that runs the length of the page.
-// It is built as a framework. Ribs of latitude and longitude make the frame, and
-// the spaces between them are panels. Under the headline about a quarter of the
-// panels are in place. As the visitor scrolls, the globe turns and more panels are
-// fitted, a few of them in gold, until by the end of the page the frame is full.
-// Under the headline and at the end it is a large dome along the bottom of the
-// window; in between it sits lower and fainter, behind the page.
-// Drawn on a 2D canvas with flat faces: no libraries, no images, no glow.
-// Without animation it is drawn once, under the headline, and does not move.
+// The globe behind the page.
+// It is the globe from the logo in three dimensions: one half solid, the other half
+// drawn as lines of longitude and latitude, with a gold point beside it. A fragment
+// shader draws it on one WebGL canvas fixed to the window; nothing is loaded from an
+// image. It turns as the visitor scrolls. Under the headline it is half and half;
+// behind the middle of the page it shows mostly its lined side, so it stays quiet
+// behind the content; by the last section the solid side has come all the way round.
+// Light mode and dark mode each have their own colours (PALETTES below).
+// No libraries. If WebGL is missing the canvas is removed. Without animation the
+// globe still follows the page from section to section, but it does not spin.
 (() => {
   const canvas = document.getElementById('globe');
-  if (!canvas || !canvas.getContext) return;
-  const ctx = canvas.getContext('2d');
-  const motion = document.documentElement.classList.contains('motion');
+  if (!canvas) return;
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  if (!gl || !gl.getExtension('OES_standard_derivatives')) { canvas.remove(); return; }
 
-  const BANDS = 16, SLICES = 32, STEP = Math.PI / BANDS;      // a rib every 11.25 degrees
-  const RIB = '59, 42, 120';                                  // ink purple, as r, g, b
-  const BODY = [[143, 122, 224], [74, 52, 150]];              // a panel in light, in shade
-  const GOLD = [[236, 200, 110], [176, 134, 40]];
-  const LIGHT = { x: -0.5, y: 0.62, z: 0.6 };
+  // The still version of the page (see the script at the top of index.html):
+  // the globe does not spin, and it glides gently between its positions.
+  const reduced = !document.documentElement.classList.contains('motion');
 
-  // Where it sits: [x, y, radius, strength]. x and y are fractions of the window,
-  // radius is a fraction of its height.
-  const wide = () => window.innerWidth > 900;
-  const POSES = {
-    top: () => (wide() ? [0.5, 1.44, 0.8, 1] : [0.5, 1.2, 0.44, 1]),
-    rest: () => (wide() ? [0.5, 1.8, 0.92, 0.42] : [0.5, 1.5, 0.6, 0.3]),
-    contact: () => (wide() ? [0.5, 1.36, 0.8, 1] : [0.5, 1.16, 0.44, 1]),
+  // Where the globe sits for each section: [x, y, radius, strength, light].
+  // x and y are fractions of the window, radius is a fraction of its height,
+  // strength fades it into the background, and light picks where the sun is:
+  // 0 is half lit (the logo), 1 puts the sun behind the globe so only a thin
+  // bright edge and the grid lines show, 2 lights nearly all of it.
+  // The globe is on screen the whole way down. It starts half lit under the
+  // headline, turns its dark side to the page so text stays readable on top
+  // of it, and is fully lit by the last section.
+  const HERO = { wide: [0.50, 1.41, 0.78, 1.00, 0], narrow: [0.5, 1.18, 0.44, 1.00, 0] };
+  const BEHIND = { wide: [0.68, 1.46, 0.84, 0.90, 1], narrow: [0.5, 1.34, 0.50, 0.55, 1] };
+  const POSES = { top: HERO, numbers: BEHIND, contact: { wide: [0.50, 1.24, 0.76, 1.00, 2], narrow: [0.5, 1.16, 0.44, 1.00, 2] } };
+
+  const marks = Object.keys(POSES).map((id) => ({ el: document.getElementById(id), pose: POSES[id] })).filter((m) => m.el);
+
+  const VERT = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
+  const FRAG = `
+    #extension GL_OES_standard_derivatives : enable
+    precision highp float;
+    uniform vec3 uGlobe;   // centre x, centre y, radius, in pixels
+    uniform mat3 uTurn;    // turns a direction on screen into a direction on the globe
+    uniform vec3 uSun;     // direction to the light, as seen on screen
+    uniform float uDim;
+
+    uniform vec3 cPage, cSolid, cSolidHi, cLined, cLine, cRim, cEdge;
+    uniform vec4 cAmounts;   // line strength on the lined half, rim light, halo, grid on the solid half
+    const vec3 GOLD = vec3(0.851, 0.702, 0.353);
+
+    float hash(vec3 p) {
+      p = fract(p * 0.3183099 + 0.1);
+      p *= 17.0;
+      return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+    }
+    float noise(vec3 x) {
+      vec3 i = floor(x), f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+        mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+        f.z);
+    }
+    // A line every "every" degrees, one to two pixels wide however the globe is scaled.
+    float gridLine(float degrees, float every) {
+      float away = abs(fract(degrees / every - 0.5) - 0.5) * every;
+      float pixel = fwidth(degrees);
+      return (1.0 - smoothstep(pixel * 0.7, pixel * 1.7, away)) * (1.0 - smoothstep(3.0, 7.0, pixel));
+    }
+
+    void main() {
+      vec2 p = (gl_FragCoord.xy - uGlobe.xy) / uGlobe.z;
+      float d = length(p);
+      float inside = 1.0 - smoothstep(1.0 - 2.0 / uGlobe.z, 1.0, d);
+      vec3 n = d < 1.0 ? vec3(p, sqrt(1.0 - d * d)) : vec3(p / d, 0.0);
+      vec3 m = uTurn * n;
+
+      float lon = degrees(atan(m.x, m.z));
+      float lat = degrees(asin(clamp(m.y, -1.0, 1.0)));
+      float lines = max(gridLine(lat, 15.0), gridLine(lon, 15.0) * smoothstep(0.05, 0.3, 1.0 - abs(m.y)));
+
+      float ndl = dot(n, uSun);
+      float lit = smoothstep(-0.06, 0.2, ndl);
+      float shade = 0.62 + 0.38 * max(ndl, 0.0);
+
+      // Solid half: soft and slightly uneven. Lined half: the page colour with grid lines.
+      float grain = noise(m * 2.4) * 0.6 + noise(m * 5.5) * 0.4;
+      vec3 day = mix(cSolid, cSolidHi, shade) * (0.94 + 0.08 * grain);
+      day = mix(day, cSolidHi, lines * cAmounts.w);
+      vec3 halfway = normalize(uSun + vec3(0.0, 0.0, 1.0));
+      day += pow(max(dot(n, halfway), 0.0), 40.0) * 0.12;
+      vec3 night = mix(cLined * (0.96 + 0.08 * grain), cLine, lines * cAmounts.x);
+      vec3 surface = mix(night, day, lit);
+
+      float rim = pow(1.0 - n.z, 2.6);
+      surface = mix(surface, cRim, rim * (0.5 - 0.3 * lit) * cAmounts.y);
+      surface = mix(surface, cEdge, smoothstep(1.0 - 5.0 / uGlobe.z, 1.0, d) * 0.85);   // a thin firm edge
+
+      float halo = pow(1.0 - clamp((d - 1.0) / 0.1, 0.0, 1.0), 3.0) * step(1.0, d);
+      vec3 sky = mix(cPage, cRim, halo * cAmounts.z);
+
+      // The gold point, up and to the right of the globe as in the logo.
+      float s = length(p - vec2(0.69, 0.895));
+      sky = mix(sky, GOLD, clamp((1.0 - smoothstep(0.016, 0.02, s)) + 0.4 * pow(max(0.0, 1.0 - s / 0.13), 2.5) * cAmounts.y, 0.0, 1.0));
+
+      gl_FragColor = vec4(mix(cPage, mix(sky, surface, inside), uDim), 1.0);
+    }`;
+
+  function shader(type, source) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  let program;
+  try {
+    program = gl.createProgram();
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAG));
+    gl.bindAttribLocation(program, 0, 'a');
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  } catch (err) {
+    console.warn('Globe switched off:', err.message);
+    canvas.remove();
+    return;
+  }
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const name of ['uGlobe', 'uTurn', 'uSun', 'uDim', 'cPage', 'cSolid', 'cSolidHi', 'cLined', 'cLine', 'cRim', 'cEdge', 'cAmounts']) U[name] = gl.getUniformLocation(program, name);
+
+  // The two sets of colours. Light: a purple solid half and a paper half with purple
+  // lines. Dark: the first site's colours, a pale lit half and a dark half with pale lines.
+  const PALETTES = {
+    light: { cPage: '#f6f4ef', cSolid: '#6248b8', cSolidHi: '#8c75dc', cLined: '#ece8f3', cLine: '#5a3e9e', cRim: '#cfc5ee', cEdge: '#3b2a78', cAmounts: [0.6, 0.0, 0.3, 0.28] },
+    dark: { cPage: '#120b24', cSolid: '#cbbdf3', cSolidHi: '#ffffff', cLined: '#1e1439', cLine: '#cbbdf3', cRim: '#8266d4', cEdge: '#ffffff', cAmounts: [0.45, 0.9, 0.42, 0.3] },
   };
-  const marks = [['top', 'top'], ['numbers', 'rest'], ['contact', 'contact']]
-    .map(([id, pose]) => ({ el: document.getElementById(id), pose })).filter((mark) => mark.el);
-
-  // Each panel has a fixed place in the order they are fitted.
-  let seed = 23;
-  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const panels = [];
-  for (let band = 0; band < BANDS; band++) for (let slice = 0; slice < SLICES; slice++) {
-    panels.push({ band, slice, order: random(), gold: random() < 0.07, shown: 0 });
+  const palette = PALETTES[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'];
+  for (const [name, value] of Object.entries(palette)) {
+    if (name === 'cAmounts') gl.uniform4f(U[name], ...value);
+    else gl.uniform3f(U[name], ...[1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16) / 255));
   }
 
-  let width = 0, height = 0;
+  let ratio = 1, dirty = true;
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    width = canvas.clientWidth; height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (!motion) still();
+    const w = window.innerWidth, h = window.innerHeight;
+    ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (w * h)));
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    dirty = true;
   }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', () => { dirty = true; }, { passive: true });
 
+  const ease = (t) => t * t * (3 - 2 * t);
   function target() {
     const vh = window.innerHeight;
+    const key = window.innerWidth <= 900 ? 'narrow' : 'wide';
     let at = 0;
-    marks.forEach((mark, n) => { if (mark.el.getBoundingClientRect().top <= vh) at = n; });
-    const to = POSES[marks[at].pose]();
+    marks.forEach((m, n) => { if (m.el.getBoundingClientRect().top <= vh) at = n; });
+    const to = marks[at].pose[key];
     if (at === 0) return to;
-    const from = POSES[marks[at - 1].pose]();
-    let t = Math.min(1, Math.max(0, 1 - marks[at].el.getBoundingClientRect().top / vh));
-    t = t * t * (3 - 2 * t);
+    const from = marks[at - 1].pose[key];
+    const t = ease(Math.min(1, Math.max(0, 1 - marks[at].el.getBoundingClientRect().top / vh)));
     return from.map((v, n) => v + (to[n] - v) * t);
-  }
-
-  const mix = (pair, t) => `rgb(${pair[1].map((dark, n) => Math.round(dark + (pair[0][n] - dark) * t)).join(', ')})`;
-
-  function draw(pose, spin, alphaOf) {
-    const cx = width * pose[0], cy = height * pose[1], r = height * pose[2], strength = pose[3];
-    ctx.clearRect(0, 0, width, height);
-    if (strength < 0.01 || cy - r > height) return;
-
-    // Lay the axis well over to one side, so the dome shows the even grid of the
-    // middle bands and not the pole where the ribs meet, then spin about it.
-    const a = -0.22, b = -1.12;
-    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cs = Math.cos(spin), ss = Math.sin(spin);
-    const place = (lat, lon) => {
-      const x0 = Math.cos(lat) * Math.sin(lon), y0 = Math.sin(lat), z0 = Math.cos(lat) * Math.cos(lon);
-      const x1 = x0 * cs + z0 * ss, z1 = -x0 * ss + z0 * cs;          // spin
-      const x2 = x1 * cb - y0 * sb, y2 = x1 * sb + y0 * cb;           // lean
-      return [x2, y2 * ca - z1 * sa, y2 * sa + z1 * ca];              // tip forward
-    };
-    const X = (v) => cx + v[0] * r, Y = (v) => cy - v[1] * r;
-
-    // A faint disc, so the globe reads as a solid thing even where no panel is fitted.
-    ctx.fillStyle = `rgba(${RIB}, ${0.045 * strength})`;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-
-    const corners = [];
-    for (let band = 0; band <= BANDS; band++) {
-      corners.push([]);
-      for (let slice = 0; slice <= SLICES; slice++) corners[band].push(place(-Math.PI / 2 + band * STEP, slice * STEP));
-    }
-
-    // Panels: the far side first and fainter, then the near side.
-    for (const near of [false, true]) {
-      for (const panel of panels) {
-        const shown = alphaOf(panel);
-        if (shown < 0.01) continue;
-        const q = [corners[panel.band][panel.slice], corners[panel.band][panel.slice + 1], corners[panel.band + 1][panel.slice + 1], corners[panel.band + 1][panel.slice]];
-        const n = [0, 1, 2].map((k) => (q[0][k] + q[1][k] + q[2][k] + q[3][k]) / 4);
-        if ((n[2] > 0) !== near || n[1] * r < cy - height - r * 0.1) continue;
-        const lit = Math.max(0, Math.min(1, 0.25 + 0.85 * (n[0] * LIGHT.x + n[1] * LIGHT.y + n[2] * LIGHT.z)));
-        ctx.globalAlpha = strength * shown * (near ? 1 : 0.14);
-        ctx.fillStyle = mix(panel.gold ? GOLD : BODY, near ? lit : 0.2);
-        ctx.beginPath();
-        ctx.moveTo(X(q[0]), Y(q[0])); ctx.lineTo(X(q[1]), Y(q[1])); ctx.lineTo(X(q[2]), Y(q[2])); ctx.lineTo(X(q[3]), Y(q[3]));
-        ctx.closePath(); ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    // Ribs: far side faint, near side firm.
-    ctx.lineWidth = Math.max(1, r / 520);
-    for (const near of [false, true]) {
-      ctx.strokeStyle = `rgba(${RIB}, ${(near ? 0.5 : 0.13) * strength})`;
-      ctx.beginPath();
-      const rib = (from, to) => { if ((from[2] + to[2] > 0) === near) { ctx.moveTo(X(from), Y(from)); ctx.lineTo(X(to), Y(to)); } };
-      for (let band = 0; band <= BANDS; band++) for (let slice = 0; slice < SLICES; slice++) {
-        if (band > 0 && band < BANDS) rib(corners[band][slice], corners[band][slice + 1]);
-        if (band < BANDS) rib(corners[band][slice], corners[band + 1][slice]);
-      }
-      ctx.stroke();
-    }
-    ctx.strokeStyle = `rgba(${RIB}, ${0.75 * strength})`;
-    ctx.lineWidth = Math.max(1.25, r / 380);
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-
-    // The gold point beside it, as in the logo.
-    ctx.globalAlpha = strength;
-    ctx.fillStyle = mix(GOLD, 0.8);
-    ctx.beginPath(); ctx.arc(cx + r * 0.69, cy - r * 0.9, Math.max(4, r * 0.02), 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  // How much of the frame is filled: about a quarter at the top of the page, all of it at the end.
-  const filled = () => {
-    const room = document.documentElement.scrollHeight - window.innerHeight;
-    return 0.26 + 0.74 * Math.min(1, Math.max(0, window.scrollY / Math.max(1, room)));
-  };
-
-  function still() {
-    draw(POSES.top(), 0.5, (panel) => (panel.order < 0.5 ? 1 : 0));
   }
 
   const now = target().slice();
   let spin = 0, idle = 0, last = performance.now();
-  function frame(time) {
-    requestAnimationFrame(frame);
+
+  function draw(time) {
+    requestAnimationFrame(draw);
     if (document.hidden) return;
     const dt = Math.min(0.05, (time - last) / 1000);
     last = time;
-    const want = target();
-    for (let n = 0; n < now.length; n++) now[n] += (want[n] - now[n]) * Math.min(1, dt * 7);
-    idle += dt * 0.04;
-    spin += (window.scrollY * 0.0011 - spin) * Math.min(1, dt * 6);
-    const level = filled();
-    draw(now, spin + idle + 0.5, (panel) => {
-      panel.shown += ((panel.order < level ? 1 : 0) - panel.shown) * Math.min(1, dt * 5);
-      return panel.shown;
-    });
-  }
 
-  window.addEventListener('resize', resize);
-  resize();
-  if (motion) requestAnimationFrame(frame);
+    const want = target();
+    let moving = false;
+    for (let n = 0; n < now.length; n++) {
+      // Never jump: a globe that snaps across the page as you scroll is harder
+      // on the eyes than one that eases over, so the still version eases too, more slowly.
+      const step = (want[n] - now[n]) * Math.min(1, dt * (reduced ? 3.5 : 7));
+      if (Math.abs(step) > 0.00002) moving = true;
+      now[n] += step;
+    }
+    if (!reduced) {
+      idle += dt * 0.05;
+      spin += (window.scrollY * 0.0012 - spin) * Math.min(1, dt * 6);
+    }
+    if (reduced && !dirty && !moving) return;
+    dirty = false;
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    gl.uniform3f(U.uGlobe, now[0] * vw * ratio, (1 - now[1]) * vh * ratio, now[2] * vh * ratio);
+    gl.uniform1f(U.uDim, now[3]);
+
+    // A tilt to the right, a slight look from above, and the spin about the globe's own axis.
+    const a = -0.42, b = -0.3, c = spin + idle;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+    // R = Rx(a) * Rz(b) * Ry(c), written out row by row. The shader wants the
+    // transpose, and a column-major transpose is the same list as row-major R.
+    const zy = [
+      [cb * cc, -sb, cb * sc],
+      [sb * cc, cb, sb * sc],
+      [-sc, 0, cc],
+    ];
+    const R = [
+      zy[0],
+      [ca * zy[1][0] - sa * zy[2][0], ca * zy[1][1] - sa * zy[2][1], ca * zy[1][2] - sa * zy[2][2]],
+      [sa * zy[1][0] + ca * zy[2][0], sa * zy[1][1] + ca * zy[2][1], sa * zy[1][2] + ca * zy[2][2]],
+    ];
+    gl.uniformMatrix3fv(U.uTurn, false, new Float32Array([...R[0], ...R[1], ...R[2]]));
+
+    // Blend between the three sun positions described at the top of the file.
+    const SUNS = [[-0.9, 0.25, 0.22], [-0.75, -0.35, -0.6], [-0.3, 0.45, 0.85]];
+    const k = Math.min(1.999, Math.max(0, now[4])), from = SUNS[Math.floor(k)], to = SUNS[Math.floor(k) + 1], f = k % 1;
+    const sun = from.map((v, n) => v + (to[n] - v) * f);
+    const len = Math.hypot(...sun);
+    gl.uniform3f(U.uSun, sun[0] / len, sun[1] / len, sun[2] / len);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    canvas.classList.add('ready');
+  }
+  requestAnimationFrame(draw);
 })();

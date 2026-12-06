@@ -17,10 +17,10 @@ Then open http://localhost:4174 in a browser.
 | File | What it is |
 |---|---|
 | `index.html` | All of the words and the structure of the page. Edit text here. |
-| `css/site.css` | Colours (the paper theme), the type scale, the grid, and how each product panel looks. |
-| `js/site.js` | The pinned sections that change in place, panels sized to the window, the "Show animation" box, things fading in, the Ask examples. |
+| `css/site.css` | Colours for light and dark mode, the type scale, the grid, and how each element looks. |
+| `js/site.js` | The pinned sections that change in place, elements scaled to the window, the Animation and light/dark switches, the voice demo. |
 | `js/tutor.js` | The working tutor. It carries over the prototype's built-in hint rules (`src/lib/tutor/stub.ts`); keep the two in step. |
-| `js/globe.js` | The globe behind the page: a frame of ribs whose panels fill in as you scroll. It is drawn in code; there are no images. |
+| `js/globe.js` | The globe behind the page: half solid, half grid lines, turning as you scroll. It is drawn in code; there are no images. |
 | `assets/` | The logo and the two fonts (Fraunces for headings, Inter for everything else). |
 | `.github/workflows/pages.yml` | Publishes the site whenever something is merged into `main`. |
 

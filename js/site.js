@@ -1,26 +1,25 @@
-// Framework Education — how the page behaves.
-// 0. "Show animation" switches between the animated page and a plain scrolling one.
+// Framework Education — how the page behaves. No libraries.
 // 1. Stories. A section marked data-story is pinned to the window while the visitor
 //    scrolls through it. How far through they are picks which claim shows on the left
-//    and which state the panel on the right is in. Inside the panel, an element with
-//    data-from="2" shows from the third claim on, and data-until="1" shows up to the
-//    second. On a narrow screen, or when the visitor's device asks for reduced motion,
-//    nothing is pinned: the claims are stacked and the panel shows its last state.
-// 2. Things marked .reveal fade up into place as they come on screen.
-// 3. The numbers count up once.
-// 4. Ask: the example buttons swap the question and its answer.
-// How a change looks is decided in css/site.css. No libraries.
+//    and which state the element on the right is in. Inside the element, data-from="2"
+//    means "from the third claim on" and data-until="1" means "up to the second".
+//    Without animation, or on a narrow screen, nothing is pinned: the claims are
+//    stacked and the element shows its last state.
+// 2. Elements are drawn at a fixed width and scaled to the largest size that fits.
+// 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
+// 4. The header: which section you are in, the Animation switch, light and dark.
+// 5. Ask: the voice demo plays an example, and the buttons choose one.
+// How a change looks is decided in css/site.css.
 (() => {
-  const motion = document.documentElement.classList.contains('motion');
+  const root = document.documentElement;
+  const motion = root.classList.contains('motion');
   const wide = window.matchMedia('(min-width: 901px)');
   const clamp = (v) => Math.min(1, Math.max(0, v));
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
-  // ── Stories ──
-  const stories = $$('[data-story]').map((el) => ({
-    el, steps: $$('.step', el), parts: $$('[data-from], [data-until]', el), state: -1,
-  }));
-  for (const row of $$('.sw-row p')) $$('i', row).forEach((dot, n) => dot.style.setProperty('--n', n));
+  // ── 1. Stories ──
+  const stories = $$('[data-story]').map((el) => ({ el, steps: $$('.step', el), parts: $$('[data-from], [data-until]', el), state: -1 }));
+  for (const list of $$('.sw-row p, .checks, .week, .seats')) $$(':scope > *, :scope b', list).forEach((item, n) => item.style.setProperty('--n', n));
 
   function show(story, state, all) {
     story.steps.forEach((step, n) => step.classList.toggle('on', all || n === state));
@@ -34,6 +33,10 @@
     }
   }
 
+  // ── 4. Header: where you are ──
+  const bar = document.querySelector('.bar');
+  const links = $$('.bar nav a').map((a) => ({ a, section: document.querySelector(a.getAttribute('href')) })).filter((link) => link.section);
+
   let queued = false;
   function update() {
     queued = false;
@@ -45,27 +48,29 @@
       const through = clamp(-box.top / Math.max(1, box.height - window.innerHeight));
       show(story, Math.min(last, Math.floor(through * story.steps.length)), false);
     }
+    bar.classList.toggle('scrolled', window.scrollY > 8);
+    let here = null;
+    for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
+    for (const link of links) link.a.classList.toggle('here', link === here);
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
 
-  // ── Panels are sized to the window ──
-  // A panel is drawn 760px wide and then scaled: up on a large display, down on a
-  // small one. In a pinned section it is also kept short enough to sit under its
-  // claim without leaving the window.
+  // ── 2. Elements are scaled to fit ──
+  // Each element has a width it was drawn for. It is scaled to fill its column, and
+  // in a pinned section it is also kept short enough to stay inside the window.
+  const NARROW = { 'one-app': 640, testing: 560, adaptive: 520, assignments: 480, curriculum: 420, ask: 440, 'tutor-section': 400, also: 380 };
   function fit() {
-    const panels = $$('.sticky, .evidence > .product');
-    if (!wide.matches) { panels.forEach((panel) => panel.style.removeProperty('--fit')); return; }
-    const byWidth = Math.min(1.7, Math.max(0.7, window.innerWidth / 1280));
-    for (const panel of panels) {
-      let scale = byWidth;
-      const story = panel.closest('[data-story]');
-      if (story && motion) {
+    for (const panel of $$('.sticky')) {
+      const section = panel.closest('section');
+      const drawn = wide.matches ? +panel.dataset.w : (NARROW[section.id] || +panel.dataset.w);
+      const column = panel.parentElement.clientWidth;
+      panel.style.setProperty('--w', drawn);
+      let scale = Math.min(column / drawn, wide.matches ? 1.9 : 1);
+      if (wide.matches && motion && section.hasAttribute('data-story')) {
         panel.style.setProperty('--fit', '1');
-        const natural = panel.getBoundingClientRect().height;
-        const room = window.innerHeight - 56 - story.querySelector('.claim').offsetHeight - 96;
-        scale = Math.max(0.45, Math.min(byWidth, room / natural));
+        scale = Math.min(scale, (window.innerHeight - 68 - 40) / panel.getBoundingClientRect().height);
       }
-      panel.style.setProperty('--fit', scale.toFixed(3));
+      panel.style.setProperty('--fit', Math.max(0.3, scale).toFixed(3));
     }
   }
 
@@ -75,19 +80,7 @@
   update();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
-  // ── Show animation ──
-  // The box switches between the animated page and a plain scrolling one, and the
-  // choice is remembered. The page reloads so everything starts in the right state.
-  for (const box of $$('[data-motion-switch]')) {
-    box.checked = motion;
-    box.addEventListener('change', () => {
-      try { localStorage.setItem('fw-motion', box.checked ? 'on' : 'off'); } catch (e) {}
-      window.scrollTo(0, 0);
-      location.reload();
-    });
-  }
-
-  // ── Reveal and count ──
+  // ── 3. Reveal and count ──
   function count(el) {
     const to = +el.dataset.count, from = +(el.dataset.from || 0), started = performance.now();
     (function tick(now) {
@@ -105,13 +98,34 @@
         const number = entry.target.querySelector('[data-count]');
         if (number) count(number);
       }
-    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     $$('.reveal').forEach((el) => seen.observe(el));
   } else {
     $$('.reveal').forEach((el) => el.classList.add('in'));
   }
 
-  // ── Ask ──
+  // ── 4. Header: the two switches ──
+  // Both reload the page, so everything starts again in the right state.
+  for (const box of $$('[data-motion-switch]')) {
+    box.checked = motion;
+    box.addEventListener('change', () => {
+      try { localStorage.setItem('fw-motion', box.checked ? 'on' : 'off'); } catch (e) {}
+      window.scrollTo(0, 0);
+      location.reload();
+    });
+  }
+  const dark = root.dataset.theme === 'dark';
+  for (const button of $$('[data-theme-switch]')) {
+    button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    button.title = dark ? 'Light mode' : 'Dark mode';
+    button.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    button.addEventListener('click', () => {
+      try { localStorage.setItem('fw-theme', dark ? 'light' : 'dark'); } catch (e) {}
+      location.reload();
+    });
+  }
+
+  // ── 5. Ask ──
   // Each example is a question the prototype's Ask box understands, with the kind of
   // answer it gives. All of it is sample data.
   const EXAMPLES = [
@@ -122,12 +136,13 @@
     { lead: ['Word problems.', ' It has the lowest class average of the four topics.'],
       rows: [['Word problems', 'Weakest', '54%'], ['Inequalities', '', '70%'], ['Graphing', '', '78%'], ['Linear equations', '', '86%']] },
     { lead: ['Maya R.', ' is at 62% overall, down 12 points over the last four weeks.'],
-      rows: [['Word problems', 'Below', '48%'], ['Inequalities', 'At', '64%'], ['Graphing', 'At', '70%']] },
+      rows: [['Word problems', 'Below', '48%'], ['Inequalities', '', '64%'], ['Graphing', '', '70%']] },
   ];
-  const buttons = $$('#asks button');
-  const question = document.getElementById('ask-text');
+  const voice = document.getElementById('voice');
+  const heard = document.getElementById('ask-text');
   const answer = document.getElementById('ask-answer');
-  let timers = [];
+  const buttons = $$('#asks button');
+  let timers = [], auto = true, at = 0, visible = false;
 
   function fill(example) {
     const lead = answer.querySelector('.ask-lead');
@@ -145,8 +160,8 @@
       li.append(label);
       if (tag) {
         const pill = document.createElement('em');
+        pill.className = 'warn';
         pill.textContent = tag;
-        if (tag === 'At') pill.className = 'plain';
         li.append(pill);
       }
       const figure = document.createElement('b');
@@ -156,16 +171,28 @@
     });
   }
 
-  buttons.forEach((button, n) => button.addEventListener('click', () => {
+  function play(n) {
     timers.forEach(clearTimeout);
     timers = [];
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-    const text = button.textContent;
-    if (!motion) { question.textContent = text; fill(EXAMPLES[n]); return; }
-    // The question is typed out, then the answer arrives.
-    answer.classList.add('waiting');
-    question.textContent = '';
-    for (let c = 1; c <= text.length; c++) timers.push(setTimeout(() => { question.textContent = text.slice(0, c); }, c * 24));
-    timers.push(setTimeout(() => { fill(EXAMPLES[n]); answer.classList.remove('waiting'); }, text.length * 24 + 260));
-  }));
+    at = n;
+    const text = buttons[n].textContent;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+    if (!motion) { heard.textContent = text; fill(EXAMPLES[n]); return; }
+    // The mic listens while the question is spoken, then the answer arrives.
+    voice.classList.remove('answered');
+    voice.classList.add('listening');
+    heard.textContent = '';
+    for (let c = 1; c <= text.length; c++) timers.push(setTimeout(() => { heard.textContent = text.slice(0, c); }, 250 + c * 42));
+    const spoken = 250 + text.length * 42;
+    timers.push(setTimeout(() => { fill(EXAMPLES[n]); voice.classList.remove('listening'); voice.classList.add('answered'); }, spoken + 450));
+    timers.push(setTimeout(() => { if (auto && visible) play((n + 1) % EXAMPLES.length); }, spoken + 6500));
+  }
+  buttons.forEach((button, n) => button.addEventListener('click', () => { auto = false; play(n); }));
+  if (motion && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      const was = visible;
+      visible = entry.isIntersecting;
+      if (visible && !was && auto) play(at);
+    }, { threshold: 0.4 }).observe(voice);
+  }
 })();
