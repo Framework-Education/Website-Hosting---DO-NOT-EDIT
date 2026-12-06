@@ -25,7 +25,8 @@
   // The globe is on screen the whole way down. It starts half lit under the
   // headline, turns its dark side to the page so text stays readable on top
   // of it, and is mostly lit by the last section.
-  const HERO = { wide: [0.50, 1.41, 0.78, 1.00, 0], narrow: [0.5, 1.18, 0.44, 1.00, 0] };
+  // Low enough that the numbers under the headline sit above it, not on its bright side.
+  const HERO = { wide: [0.50, 1.66, 0.78, 1.00, 0], narrow: [0.5, 1.30, 0.44, 1.00, 0] };
   const BEHIND = { wide: [0.68, 1.40, 0.84, 1.00, 1], narrow: [0.5, 1.32, 0.50, 0.70, 1] };
   // The scrolling page has no headline section, so it starts in the quiet position.
   const POSES = { top: HERO, numbers: BEHIND, 'one-app': BEHIND, contact: { wide: [0.50, 1.24, 0.76, 1.00, 2], narrow: [0.5, 1.16, 0.44, 1.00, 2] } };

@@ -55,7 +55,7 @@
   const tutor = window.fwTutor || { scroll() {}, rest() {} };
 
   // Lists outside the stories: each item waits until the scroll has brought its list far enough up.
-  const lists = [['.summary', ':scope > li'], ['.trio', '.b-card, .checks li, .week b, .seats i'], ['.compare', 'tbody tr'], ['.rules', ':scope > li'], ['.standards', 'li'], ['.faq', 'details']]
+  const lists = [['.trio', '.b-card, .checks li, .week b, .seats i'], ['.compare', 'tbody tr'], ['.rules', ':scope > li'], ['.standards', 'li'], ['.faq', 'details']]
     .flatMap(([list, items]) => $$(list).map((el) => ({ el, items: $$(items, el), shown: -1 })));
   for (const list of lists) for (const item of list.items) item.classList.add('seq');
   function sequence() {
@@ -75,6 +75,7 @@
   const links = $$('.bar nav a, .rail a').filter((a) => a.getAttribute('href').startsWith('#'))
     .map((a) => ({ a, section: document.getElementById(a.getAttribute('href').slice(1)) })).filter((link) => link.section);
   const rail = document.querySelector('.rail');
+  const railLinks = $$('.rail a');
   const nextButton = document.querySelector('[data-next]');
   let nextLink = null;
 
@@ -99,7 +100,16 @@
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
     for (const link of links) link.a.classList.toggle('here', link === here);
     if (rail) {
-      rail.style.setProperty('--read', clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)).toFixed(4));
+      // The gold line reaches the middle of the section's name, then grows toward the next name as you read on.
+      const own = here ? railLinks.indexOf(here.a) : -1;
+      let fill = 0;
+      if (own >= 0) {
+        const a = railLinks[own], next = railLinks[own + 1], box = here.section.getBoundingClientRect();
+        const mid = (el) => el.offsetTop + el.offsetHeight / 2;
+        const through = clamp((window.innerHeight * 0.4 - box.top) / Math.max(1, box.height));
+        fill = mid(a) + (next ? (mid(next) - mid(a)) * through : 0);
+      }
+      rail.style.setProperty('--fill', `${Math.round(fill)}px`);
       nextLink = links[links.indexOf(here) + 1] || null;
       nextButton.hidden = !nextLink;
       if (nextLink) nextButton.textContent = `Next: ${nextLink.a.textContent}`;
