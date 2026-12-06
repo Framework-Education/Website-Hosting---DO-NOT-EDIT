@@ -14,7 +14,8 @@
 // and nothing else happens.
 (() => {
   const canvas = document.getElementById('field');
-  if (!canvas || !canvas.getContext) return;
+  const chosen = document.documentElement.dataset;
+  if (!canvas || !canvas.getContext || (chosen.element || 'columns') !== 'columns') return;
   const ctx = canvas.getContext('2d');
   const motion = document.documentElement.classList.contains('motion');
 
@@ -22,7 +23,7 @@
   const ELEVATION = 0.60;
   const LIGHT = { x: -0.55, z: 0.42 };
   const MATERIALS = {
-    base: { top: '#191230', light: '#140e27', dark: '#100b20', edge: '#2a2140' },
+    base: chosen.theme === 'paper' ? { top: '#e9e4d8', light: '#ddd7c9', dark: '#d2ccbd', edge: '#cfc8b8' } : chosen.theme === 'royal' ? { top: '#35267a', light: '#2f216e', dark: '#291c62', edge: '#4a3c8c' } : { top: '#191230', light: '#140e27', dark: '#100b20', edge: '#2a2140' },
     body: { top: '#5d48b3', light: '#3d2e7d', dark: '#2a1f5a', edge: '#7d69cf' },
     gold: { top: '#e9c46a', light: '#b8954a', dark: '#8c7037', edge: '#f4dc9c' },
   };
@@ -87,7 +88,7 @@
   // between have a solid background, so the field passes behind them unseen.
   const AWAY = [0.5, 1.6, 0.6, 0];
   const MARKS = [
-    ['top', 'top', [0.5, 0.9, 0.82, 1], true],
+    ['top', 'top', { split: [0.76, 0.58, 0.8, 1], bleed: [0.78, 0.74, 0.9, 1] }[chosen.hero] || [0.5, 0.9, 0.82, 1], true],
     ['one-app', 'one-app', [0.19, 0.83, 0.55, 1]],
     ['testing', 'testing', [0.19, 0.83, 0.55, 1]],
     ['adaptive', 'adaptive', [0.19, 0.83, 0.55, 1]],

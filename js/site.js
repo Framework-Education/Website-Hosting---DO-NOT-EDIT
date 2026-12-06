@@ -36,7 +36,7 @@
   let queued = false;
   function update() {
     queued = false;
-    const pinned = motion && wide.matches;
+    const pinned = motion && wide.matches && document.documentElement.dataset.sections !== 'stacked';
     for (const story of stories) {
       const last = story.steps.length - 1;
       if (!pinned) { show(story, last, true); continue; }

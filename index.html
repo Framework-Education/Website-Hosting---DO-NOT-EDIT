@@ -17,6 +17,15 @@
   // "js" says scripts are running. "motion" switches on scroll animation, and is
   // left off when the visitor's device asks for reduced motion.
   document.documentElement.classList.add('js');
+  // Design picker (temporary): the look is chosen with ?theme=…&element=… in the address,
+  // or remembered from the last choice. js/picker.js draws the panel that sets these.
+  (function () {
+    var defaults = { theme: 'classic', element: 'dots', hero: 'center', sections: 'pinned', panels: 'lifted', accent: 'gold', corners: 'soft' };
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem('fw-design') || '{}'); } catch (e) {}
+    var query = new URLSearchParams(location.search);
+    for (var key in defaults) document.documentElement.dataset[key] = query.get(key) || saved[key] || defaults[key];
+  })();
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
 </script>
 </head>
@@ -32,6 +41,7 @@
   <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </svg>
 
+<canvas id="globe" aria-hidden="true"></canvas>
 <canvas id="field" aria-hidden="true"></canvas>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -501,7 +511,10 @@
 </footer>
 
 <script src="js/field.js" defer></script>
+<script src="js/elements.js" defer></script>
+<script src="js/globe.js" defer></script>
 <script src="js/site.js" defer></script>
 <script src="js/tutor.js" defer></script>
+<script src="js/picker.js" defer></script>
 </body>
 </html>
