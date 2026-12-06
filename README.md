@@ -17,10 +17,10 @@ Then open http://localhost:4174 in a browser.
 | File | What it is |
 |---|---|
 | `index.html` | All of the words and the structure of the page. Edit text here. |
-| `css/site.css` | Colours, the type scale, the 12-column grid, and how each product panel looks. |
-| `js/site.js` | The panels that stay put and change as you scroll past each claim, and the Ask examples. |
+| `css/site.css` | Colours (the paper theme), the type scale, the grid, and how each product panel looks. |
+| `js/site.js` | The pinned sections that change in place, panels sized to the window, the "Show animation" box, things fading in, the Ask examples. |
 | `js/tutor.js` | The working tutor. It carries over the prototype's built-in hint rules (`src/lib/tutor/stub.ts`); keep the two in step. |
-| `js/structure.js` | The 3D logo under the headline. It is drawn in code; there are no images. |
+| `js/globe.js` | The globe behind the page: a frame of ribs whose panels fill in as you scroll. It is drawn in code; there are no images. |
 | `assets/` | The logo and the two fonts (Fraunces for headings, Inter for everything else). |
 | `.github/workflows/pages.yml` | Publishes the site whenever something is merged into `main`. |
 
@@ -30,7 +30,7 @@ There is no build step and there are no outside libraries. What is in the files 
 
 - Every number, name and grade on the page is made up. Keep it that way: no real students, no real teachers' names, no school email addresses.
 - Only describe what the prototype really does. If something is not built yet, say so on the page (see the Attendance card).
-- If a visitor has "reduce motion" switched on, nothing animates: the logo is drawn already settled and panels change state without a transition. Check that still works after a change: in Chrome, DevTools → Rendering → "Emulate CSS media feature prefers-reduced-motion".
+- Animation can be off: when a device asks for reduced motion, or when a visitor unticks "Show animation". Then nothing is pinned and nothing moves, and every section shows its finished state. Check that still reads well after a change.
 - Check the page at Chromebook size (1366 × 768) and at phone width before merging.
 
 ## Publishing

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Framework Education</title>
 <meta name="description" content="Framework Education puts testing, assignments, grades and tutoring in one app, explains what the results mean, and works with the lessons a teacher already has.">
-<meta name="theme-color" content="#0e0a1a">
+<meta name="theme-color" content="#f6f4ef">
 <meta property="og:title" content="Framework Education">
 <meta property="og:description" content="Testing, assignments, grades and tutoring in one app, built by students.">
 <meta property="og:type" content="website">
@@ -14,19 +14,17 @@
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 <script>
-  // "js" says scripts are running. "motion" switches on scroll animation, and is
-  // left off when the visitor's device asks for reduced motion.
-  document.documentElement.classList.add('js');
-  // Design picker (temporary): the look is chosen with ?theme=…&element=… in the address,
-  // or remembered from the last choice. js/picker.js draws the panel that sets these.
+  // "js" says scripts are running. "motion" switches the animation on: sections that
+  // pin and change in place, things fading up, the globe turning. It is off when the
+  // visitor's device asks for reduced motion, and the visitor can switch it either
+  // way with the "Show animation" box; that choice is remembered.
   (function () {
-    var defaults = { theme: 'classic', element: 'dots', hero: 'center', sections: 'pinned', panels: 'lifted', accent: 'gold', corners: 'soft' };
-    var saved = {};
-    try { saved = JSON.parse(localStorage.getItem('fw-design') || '{}'); } catch (e) {}
-    var query = new URLSearchParams(location.search);
-    for (var key in defaults) document.documentElement.dataset[key] = query.get(key) || saved[key] || defaults[key];
+    var root = document.documentElement, saved = null;
+    root.classList.add('js');
+    try { saved = localStorage.getItem('fw-motion'); } catch (e) {}
+    var asksForLess = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (saved === 'on' || (saved !== 'off' && !asksForLess)) root.classList.add('motion');
   })();
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
 </script>
 </head>
 <body>
@@ -42,7 +40,6 @@
 </svg>
 
 <canvas id="globe" aria-hidden="true"></canvas>
-<canvas id="field" aria-hidden="true"></canvas>
 
 <a class="skip" href="#main">Skip to content</a>
 
@@ -57,13 +54,14 @@
       <a href="#ask">Ask</a>
       <a href="#rules">Privacy</a>
     </nav>
+    <label class="anim"><input type="checkbox" data-motion-switch> Show animation</label>
     <a class="btn btn-solid btn-small" href="#contact">Contact us</a>
   </div>
 </header>
 
 <main id="main">
 
-<!-- ───────── Hero: the words, over the logo in three dimensions (the canvas at the top of the page) ───────── -->
+<!-- ───────── Hero: the words, over the globe (the canvas at the top of the page) ───────── -->
 <section class="hero" id="top">
   <div class="grid">
     <div class="hero-text">
@@ -133,7 +131,7 @@
      place on the left and the evidence on the right changes with them. -->
 
 <!-- ───────── 1. One app, one sign-in ───────── -->
-<section class="section story" id="one-app" data-story style="--len:208">
+<section class="section story" id="one-app" data-story style="--len:190">
   <div class="grid">
     <div class="claim steps">
       <div class="step">
@@ -176,7 +174,7 @@
 </section>
 
 <!-- ───────── 2. Testing that explains the score ───────── -->
-<section class="section story" id="testing" data-story style="--len:244">
+<section class="section story" id="testing" data-story style="--len:222">
   <div class="grid">
     <div class="claim steps">
       <div class="step">
@@ -230,7 +228,7 @@
 </section>
 
 <!-- ───────── 3. Tests that adapt: the Scoring Window ───────── -->
-<section class="section story" id="adaptive" data-story style="--len:244">
+<section class="section story" id="adaptive" data-story style="--len:222">
   <div class="grid">
     <div class="claim steps">
       <div class="step">
@@ -268,7 +266,7 @@
 </section>
 
 <!-- ───────── 4. Assignments in minutes ───────── -->
-<section class="section story" id="assignments" data-story style="--len:208">
+<section class="section story" id="assignments" data-story style="--len:190">
   <div class="grid">
     <div class="claim steps">
       <div class="step">
@@ -498,6 +496,7 @@
     <div class="foot-brand">
       <a class="wordmark" href="#top" aria-label="Frameworked, back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg><span>Framework<i>ed</i></span></a>
       <p class="meta">A student project, not an official district product. Every screen on this page shows sample data.</p>
+      <label class="anim"><input type="checkbox" data-motion-switch> Show animation</label>
     </div>
     <nav class="foot-links" aria-label="Product">
       <strong>Product</strong>
@@ -510,11 +509,8 @@
   </div>
 </footer>
 
-<script src="js/field.js" defer></script>
-<script src="js/elements.js" defer></script>
 <script src="js/globe.js" defer></script>
 <script src="js/site.js" defer></script>
 <script src="js/tutor.js" defer></script>
-<script src="js/picker.js" defer></script>
 </body>
 </html>

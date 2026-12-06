@@ -1,4 +1,5 @@
 // Framework Education — how the page behaves.
+// 0. "Show animation" switches between the animated page and a plain scrolling one.
 // 1. Stories. A section marked data-story is pinned to the window while the visitor
 //    scrolls through it. How far through they are picks which claim shows on the left
 //    and which state the panel on the right is in. Inside the panel, an element with
@@ -36,7 +37,7 @@
   let queued = false;
   function update() {
     queued = false;
-    const pinned = motion && wide.matches && document.documentElement.dataset.sections !== 'stacked';
+    const pinned = motion && wide.matches;
     for (const story of stories) {
       const last = story.steps.length - 1;
       if (!pinned) { show(story, last, true); continue; }
@@ -46,9 +47,45 @@
     }
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+
+  // ── Panels are sized to the window ──
+  // A panel is drawn 760px wide and then scaled: up on a large display, down on a
+  // small one. In a pinned section it is also kept short enough to sit under its
+  // claim without leaving the window.
+  function fit() {
+    const panels = $$('.sticky, .evidence > .product');
+    if (!wide.matches) { panels.forEach((panel) => panel.style.removeProperty('--fit')); return; }
+    const byWidth = Math.min(1.7, Math.max(0.7, window.innerWidth / 1280));
+    for (const panel of panels) {
+      let scale = byWidth;
+      const story = panel.closest('[data-story]');
+      if (story && motion) {
+        panel.style.setProperty('--fit', '1');
+        const natural = panel.getBoundingClientRect().height;
+        const room = window.innerHeight - 56 - story.querySelector('.claim').offsetHeight - 96;
+        scale = Math.max(0.45, Math.min(byWidth, room / natural));
+      }
+      panel.style.setProperty('--fit', scale.toFixed(3));
+    }
+  }
+
   window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
+  window.addEventListener('resize', () => { fit(); queue(); });
+  fit();
   update();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  // ── Show animation ──
+  // The box switches between the animated page and a plain scrolling one, and the
+  // choice is remembered. The page reloads so everything starts in the right state.
+  for (const box of $$('[data-motion-switch]')) {
+    box.checked = motion;
+    box.addEventListener('change', () => {
+      try { localStorage.setItem('fw-motion', box.checked ? 'on' : 'off'); } catch (e) {}
+      window.scrollTo(0, 0);
+      location.reload();
+    });
+  }
 
   // ── Reveal and count ──
   function count(el) {
