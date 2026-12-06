@@ -144,7 +144,6 @@
     }
     bar.classList.toggle('scrolled', window.scrollY > 8);
     const end = atFoot();
-    bar.classList.toggle('away', end);
     toTop.hidden = !end;
     let here = null;
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
