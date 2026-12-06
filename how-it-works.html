@@ -53,21 +53,18 @@
   </div>
 </header>
 
-<!-- The way through the page, down the left side: every section, how far you have read, and a button for the next one. -->
+<!-- The way through the page, down the left side. Neighbouring sections share one entry: each link
+     goes to the first section of its group and stays lit until the next group starts. -->
 <nav class="rail" aria-label="Sections">
-  <i class="read" aria-hidden="true"></i>
-  <a href="#one-app">One app</a>
-  <a href="#testing">Testing</a>
-  <a href="#adaptive">Finding a level</a>
-  <a href="#assignments">Assignments</a>
-  <a href="#curriculum">Curriculum</a>
-  <a href="#ask">Ask</a>
-  <a href="#tutor-section">The tutor</a>
-  <a href="#also">Smaller jobs</a>
-  <a href="#compare">Compared</a>
-  <a href="#rules">Privacy</a>
-  <a href="#faq">Questions</a>
-  <a href="#contact">Contact</a>
+  <div class="rail-list">
+    <a href="#one-app">One app</a>
+    <a href="#testing" title="Testing and finding a level">Testing</a>
+    <a href="#assignments" title="Assignments and curriculum">Assignments</a>
+    <a href="#ask">Ask and tutor</a>
+    <a href="#also">What else</a>
+    <a href="#rules" title="Privacy and frequently asked questions">Privacy</a>
+    <a href="#contact">Contact</a>
+  </div>
   <button class="next" type="button" data-next>Next</button>
 </nav>
 

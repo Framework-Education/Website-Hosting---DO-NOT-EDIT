@@ -13,7 +13,7 @@
 // 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
 //    Lists and rows lower down the page arrive one item at a time with the scroll.
 // 4. The header: which section you are in, the Animation switch, light and dark.
-//    On the scrolling page the sections are listed down the left side, with a Next button.
+//    On the scrolling page the sections are listed down the left side in groups, with a Next button.
 //    A link to a section goes straight there instead of scrolling through everything between.
 // 5. Ask: while the section is pinned, the question is typed as you scroll and the
 //    answer follows it. The buttons play one on their own. The tutor (js/tutor.js)
@@ -75,7 +75,6 @@
   const links = $$('.bar nav a, .rail a').filter((a) => a.getAttribute('href').startsWith('#'))
     .map((a) => ({ a, section: document.getElementById(a.getAttribute('href').slice(1)) })).filter((link) => link.section);
   const rail = document.querySelector('.rail');
-  const railLinks = $$('.rail a');
   const nextButton = document.querySelector('[data-next]');
   let nextLink = null;
 
@@ -100,17 +99,8 @@
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
     for (const link of links) link.a.classList.toggle('here', link === here);
     if (rail) {
-      // The gold line reaches the middle of the section's name, then grows toward the next name as you read on.
-      const own = here ? railLinks.indexOf(here.a) : -1;
-      let fill = 0;
-      if (own >= 0) {
-        const a = railLinks[own], next = railLinks[own + 1], box = here.section.getBoundingClientRect();
-        const mid = (el) => el.offsetTop + el.offsetHeight / 2;
-        const through = clamp((window.innerHeight * 0.4 - box.top) / Math.max(1, box.height));
-        fill = mid(a) + (next ? (mid(next) - mid(a)) * through : 0);
-      }
-      rail.style.setProperty('--fill', `${Math.round(fill)}px`);
-      nextLink = links[links.indexOf(here) + 1] || null;
+      // Before the first section, Next goes to it.
+      nextLink = links[here ? links.indexOf(here) + 1 : 0] || null;
       nextButton.hidden = !nextLink;
       if (nextLink) nextButton.textContent = `Next: ${nextLink.a.textContent}`;
     }
