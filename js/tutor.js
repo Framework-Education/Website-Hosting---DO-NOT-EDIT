@@ -90,6 +90,10 @@
 
   form.addEventListener('submit', (event) => { event.preventDefault(); send(input.value); });
   for (const example of document.querySelectorAll('#tutor-try button')) {
-    example.addEventListener('click', () => send(example.textContent));
+    example.addEventListener('click', () => {
+      send(example.textContent);
+      // The examples sit above the app window, so bring the conversation into view.
+      document.getElementById('tutor').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+    });
   }
 })();
