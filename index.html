@@ -3,545 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hemisphere Education</title>
-<meta name="description" content="Hemisphere Education puts testing, assignments, grades and tutoring in one app, and explains the results instead of just reporting them.">
-<meta name="theme-color" content="#120b24">
-<meta property="og:title" content="Hemisphere Education">
+<title>Framework Education</title>
+<meta name="description" content="Framework Education puts testing, assignments, grades and tutoring in one app, and explains the results instead of just reporting them.">
+<meta name="theme-color" content="#0e0a1a">
+<meta property="og:title" content="Framework Education">
 <meta property="og:description" content="Testing, assignments, grades and tutoring in one app, built by students.">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<script>
-  // Scroll animation switches on when scripts run and the visitor has not
-  // asked their device for reduced motion. Many school computers ask for
-  // reduced motion as a blanket setting, so the visitor can also choose on
-  // the page itself ("Turn on animations"), and that choice is remembered.
-  (function () {
-    var choice = null;
-    try { choice = localStorage.getItem('he-motion'); } catch (e) {}
-    if (/[?&]motion=on\b/.test(location.search)) choice = 'on';
-    if (/[?&]motion=off\b/.test(location.search)) choice = 'off';
-    var asksForLess = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (choice === 'on' || (choice !== 'off' && !asksForLess)) document.documentElement.classList.add('motion');
-  })();
-</script>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="mark" viewBox="0 0 32 32">
-    <circle cx="15" cy="17" r="11" fill="none" stroke="currentColor" stroke-width="1.8"/>
-    <path d="M15 6a11 11 0 0 0 0 22z" fill="currentColor"/>
-    <path d="M15 6c6.2 3.6 6.2 18.4 0 22M15 17h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    <circle cx="27" cy="5.5" r="2.7" fill="#d9b35a"/>
-  </symbol>
-</svg>
-
-<canvas id="globe" aria-hidden="true"></canvas>
-
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top"><svg width="28" height="28"><use href="#mark"/></svg>Hemisphere Education</a>
+<header class="bar">
+  <div class="grid">
+    <a class="wordmark" href="#top" aria-label="frameworked, Framework Education">framework<span>ed</span></a>
     <nav aria-label="Sections">
-      <a href="#everywhere">The problem</a>
+      <a href="#one-app">One app</a>
       <a href="#testing">Testing</a>
       <a href="#assignments">Assignments</a>
       <a href="#curriculum">Curriculum</a>
       <a href="#ask">Ask</a>
       <a href="#rules">Privacy</a>
+      <a href="#contact">Contact</a>
     </nav>
-    <button class="motion-switch" type="button" data-motion-switch="header" hidden></button>
-    <a class="btn btn-gold" href="#contact">Contact</a>
   </div>
 </header>
 
 <main id="main">
 
-<!-- ───────────── Hero ───────────── -->
-<section class="hero" id="top">
-  <div class="wrap">
-    <p class="label">Built by students in the Bellevue School District</p>
-    <h1>
-      <span class="line">School software should</span>
-      <span class="line">adapt to the teacher.</span>
-    </h1>
-    <p class="lede">
-      Right now teachers use one app for tests, another for grades and another for assignments,
-      and none of them explain the results. Hemisphere Education puts all of it in one place
-      and shows what the results mean.
-    </p>
-    <p class="hero-actions">
-      <a class="btn btn-solid" href="#everywhere">See how it works</a>
-      <a class="btn btn-line" href="#contact">Contact us</a>
-    </p>
-  </div>
-</section>
+<!-- Every section has the same shape: a short claim on the left, the evidence on the right. -->
 
-<!-- ───────────── 1. Everywhere ───────────── -->
-<section class="scene everywhere" id="everywhere" data-scene data-steps="0,.34,.62" style="--len:240">
-  <div class="pin split">
-    <div class="steps">
-      <div class="step" data-at="0">
-        <p class="label">The problem</p>
-        <h2>Everything is in a different app.</h2>
-        <p>Tests are in one app, grades are in another and assignments are in a third. Then there's the class notebook, and messages. Most of these were built a long time ago and they don't share anything with each other.</p>
-      </div>
-      <div class="step" data-at="1">
-        <p class="label">The problem</p>
-        <h2>And each one makes you sign in again.</h2>
-        <p>We surveyed teachers at our school. The complaints we heard most were too many platforms, signing in over and over, and tools crashing in the middle of class.</p>
-      </div>
-      <div class="step" data-at="2">
-        <p class="label gold">Hemisphere</p>
-        <h2>So we put it all in one app with one sign-in.</h2>
-        <p>Assessment, coursework, the library, homework and tutoring are in the same place. If a school already keeps grades or assignments somewhere else, those get pulled in and labelled, so you can see where each one came from.</p>
-      </div>
+<section class="section hero" id="top">
+  <div class="grid">
+    <div class="claim">
+      <p class="meta">Built by students in the Bellevue School District</p>
+      <h1>School software should adapt to the teacher.</h1>
+      <p class="lead">
+        Right now teachers use one app for tests, another for grades and another for assignments,
+        and none of them explain the results. Framework Education puts all of it in one place
+        and shows what the results mean.
+      </p>
+      <p class="links">
+        <a class="accent" href="#one-app">See how it works</a>
+        <a href="#contact">Contact us</a>
+      </p>
     </div>
 
-    <div class="stage-fit" aria-hidden="true">
-      <div class="stage" data-w="620" data-h="470">
-        <div class="win" style="--i:0;--x:-175px;--y:-120px;--r:-7deg">
-          <div class="win-bar"><i></i><i></i><i></i><span>Testing app</span></div>
-          <div class="win-body"><b class="sk w60"></b><b class="sk w90"></b><b class="sk w75"></b><b class="sk w40"></b><b class="sk-bar"></b></div>
-          <div class="win-lock"><strong>Session expired</strong><span>Sign in again</span></div>
+    <div class="evidence">
+      <!-- The tutor, as a student sees it on a homework question. It is not a recording:
+           js/tutor.js runs the prototype's built-in hint rules, so a visitor can type. -->
+      <div class="product" id="tutor">
+        <div class="p-bar">
+          <span>Algebra 1 <i aria-hidden="true">/</i> Homework 12</span>
+          <span>Question 5 of 8</span>
         </div>
-        <div class="win" style="--i:1;--x:150px;--y:-135px;--r:5deg">
-          <div class="win-bar"><i></i><i></i><i></i><span>Gradebook</span></div>
-          <div class="win-body grid"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
-          <div class="win-lock"><strong>Session expired</strong><span>Sign in again</span></div>
-        </div>
-        <div class="win" style="--i:2;--x:-20px;--y:-5px;--r:-2deg">
-          <div class="win-bar"><i></i><i></i><i></i><span>Assignments</span></div>
-          <div class="win-body"><b class="sk w40"></b><b class="sk-box"></b><b class="sk w75"></b><b class="sk w60"></b></div>
-          <div class="win-lock"><strong>Signed out</strong><span>Sign in again</span></div>
-        </div>
-        <div class="win" style="--i:3;--x:-190px;--y:115px;--r:4deg">
-          <div class="win-bar"><i></i><i></i><i></i><span>Class notebook</span></div>
-          <div class="win-body"><b class="sk w90"></b><b class="sk w75"></b><b class="sk w90"></b><b class="sk w60"></b><b class="sk w75"></b></div>
-          <div class="win-lock"><strong>Signed out</strong><span>Sign in again</span></div>
-        </div>
-        <div class="win" style="--i:4;--x:170px;--y:120px;--r:-5deg">
-          <div class="win-bar"><i></i><i></i><i></i><span>Messages</span></div>
-          <div class="win-body chat"><b></b><b class="r"></b><b></b><b class="r"></b></div>
-          <div class="win-lock"><strong>Session expired</strong><span>Sign in again</span></div>
-        </div>
+        <div class="p-body">
+          <p class="p-notice">Your teacher has turned the tutor on for this assignment until 3:00 pm.</p>
 
-        <!-- The one window they fold into. Sample data only. -->
-        <div class="app">
-          <div class="app-rail">
-            <img src="assets/logo.svg" alt="" width="26" height="26">
-            <i class="on"></i><i></i><i></i><i></i>
-          </div>
-          <div class="app-col">
-            <strong>Algebra 1</strong>
-            <span class="on">Overview</span>
-            <span>Calendar</span>
-            <span>Assessment</span>
-            <span>Course</span>
-            <span>Library</span>
-            <span>Homework</span>
-            <span>Tutoring</span>
-          </div>
-          <div class="app-main">
-            <p class="crumb">Algebra 1 / Period 3 / Overview</p>
-            <div class="stats">
-              <div><small>Class average</small><b>84%</b></div>
-              <div><small>Need help</small><b>3</b></div>
-              <div><small>Due this week</small><b>2</b></div>
+          <fieldset class="p-question">
+            <legend>Solve: 2x + 1 = 9</legend>
+            <div class="p-choices">
+              <label><input type="radio" name="q5"> x = 4</label>
+              <label><input type="radio" name="q5"> x = 5</label>
+              <label><input type="radio" name="q5"> x = 3</label>
+              <label><input type="radio" name="q5"> x = 8</label>
             </div>
-            <div class="app-card chart">
-              <small>Class average, last 6 weeks</small>
-              <svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M0 52 C40 50 60 40 100 42 S160 26 200 28 S260 14 300 10" fill="none" stroke="#5a3e9e" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-            </div>
-            <div class="app-card rows">
-              <p><span>Unit 3 test</span><em>Imported: gradebook</em><b>88%</b></p>
-              <p><span>Homework 11</span><em>Made in Hemisphere</em><b>81%</b></p>
-              <p><span>Essay draft</span><em>Imported: assignments</em><b>Turned in</b></p>
-            </div>
+          </fieldset>
+
+          <div class="p-tutor">
+            <h2 class="p-tutor-title">Ask the tutor for a hint</h2>
+            <ol class="p-talk" id="tutor-talk" aria-label="Conversation with the tutor about question 5" aria-live="polite" tabindex="0">
+              <li class="p-empty">Say where you are stuck. The tutor gives hints and asks questions. It never gives the answer.</li>
+            </ol>
+            <form class="p-ask" id="tutor-form" autocomplete="off">
+              <label class="sr-only" for="tutor-input">Your message to the tutor about question 5</label>
+              <input id="tutor-input" type="text" maxlength="500" placeholder="For example: I don't know where to start">
+              <button type="submit">Ask</button>
+            </form>
           </div>
         </div>
       </div>
+
+      <div class="try" id="tutor-try">
+        <span class="meta">Try it:</span>
+        <button type="button">I don't know where to start</button>
+        <button type="button">Just tell me the answer</button>
+        <button type="button">Is it x = 5?</button>
+      </div>
+      <p class="meta note">These are the tutor's built-in hints, running in your browser. No AI model is involved and nothing you type leaves this page. In a class, the tutor stays off until a teacher turns it on.</p>
     </div>
   </div>
-</section>
-
-<!-- ───────────── 2. Testing ───────────── -->
-<section class="scene testing" id="testing" data-scene data-steps="0,.25,.5,.75" style="--len:270">
-  <div class="pin split">
-    <div class="steps">
-      <div class="step" data-at="0">
-        <p class="label">Testing</p>
-        <h2>A test gives you a score and not much else.</h2>
-        <p>The testing tools schools use now are good at producing a number. Working out why the class got that number is left to the teacher.</p>
-      </div>
-      <div class="step" data-at="1">
-        <p class="label gold">Hemisphere</p>
-        <h2>We split the score up by topic.</h2>
-        <p>In this example the class did fine on linear equations and graphing. Word problems is what pulled the average down to 72%.</p>
-      </div>
-      <div class="step" data-at="2">
-        <p class="label gold">Hemisphere</p>
-        <h2>We list the questions people missed.</h2>
-        <p>19 of the 28 students got question 7 wrong, so that is the one to review in class.</p>
-      </div>
-      <div class="step" data-at="3">
-        <p class="label gold">Hemisphere</p>
-        <h2>And we show who is falling behind.</h2>
-        <p>Every student has a trend line. If someone's scores have been dropping for a few weeks, the teacher sees it now, well before report cards.</p>
-      </div>
-    </div>
-
-    <div class="stage-fit" aria-hidden="true">
-      <div class="stage" data-w="620" data-h="470">
-        <div class="t-card t-score">
-          <small>Unit 4 quiz</small>
-          <b>72<sup>%</sup></b>
-          <span>Class average</span>
-        </div>
-        <div class="t-card t-topics">
-          <small>By topic</small>
-          <p style="--v:.86"><span>Linear equations</span><i></i><b>86%</b></p>
-          <p style="--v:.78"><span>Graphing</span><i></i><b>78%</b></p>
-          <p style="--v:.70"><span>Inequalities</span><i></i><b>70%</b></p>
-          <p style="--v:.54" class="weak"><span>Word problems</span><i></i><b>54%</b></p>
-          <em>Weakest topic</em>
-        </div>
-        <div class="t-card t-missed">
-          <small>Most missed</small>
-          <p><b>Q7</b><span>19 of 28 missed</span></p>
-          <p><b>Q12</b><span>16 of 28 missed</span></p>
-          <p><b>Q3</b><span>11 of 28 missed</span></p>
-        </div>
-        <div class="t-card t-trend">
-          <small>Falling behind</small>
-          <svg viewBox="0 0 340 110">
-            <path class="tl a" pathLength="1" d="M4 30 C60 26 90 34 140 40 S230 62 336 84"/>
-            <path class="tl b" pathLength="1" d="M4 44 C70 40 110 52 170 58 S270 80 336 96"/>
-            <path class="tl c" pathLength="1" d="M4 60 C60 50 120 46 180 38 S280 26 336 18"/>
-          </svg>
-          <div class="who"><span>MR</span><span>DK</span><span>+1</span><em>3 students down 10 points or more</em></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 3. Assignments ───────────── -->
-<section class="block assignments" id="assignments">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="label">Assignments</p>
-      <h2>Making an assignment takes too long.</h2>
-      <p>Teachers told us this is the task that takes the most time. In the gradebook most schools use, a new assignment is a long form full of dropdowns, and most of them get the same answer every time.</p>
-    </div>
-
-    <div class="versus">
-      <figure class="v-old reveal">
-        <figcaption><b>Now</b> A typical gradebook form</figcaption>
-        <div class="syn" aria-hidden="true">
-          <div class="syn-title">Grade Book <span>› Assignment</span></div>
-          <div class="syn-tools"><b>Save</b><b>Save &amp; New</b><b>Save &amp; Close</b><b>Undo</b><b>Delete</b></div>
-          <div class="syn-tabs"><b class="on">Assignment</b><b>Standards</b><b>Resources</b><b>Students</b><b>Options</b></div>
-          <div class="syn-sec">Assignment Detail</div>
-          <div class="syn-grid">
-            <label>Assignment Name<i></i></label><label>Class(es)<i class="sel"></i></label>
-            <label>Assignment Type<i class="sel"></i></label><label>Subject<i class="sel"></i></label>
-            <label>Assign Date<i class="sel"></i></label><label>Due Date<i class="sel"></i></label>
-            <label>Grading Period<i class="sel"></i></label><label>Category Weight<i class="s"></i></label>
-          </div>
-          <div class="syn-sec">Scoring</div>
-          <div class="syn-grid">
-            <label>Score Type<i class="sel"></i></label><label>Max Score<i class="s"></i></label>
-            <label>Points<i class="s"></i></label><label>Grade Scale<i class="sel"></i></label>
-            <label>Extra Credit<i class="chk"></i></label><label>Show Only When Scored<i class="chk"></i></label>
-          </div>
-          <div class="syn-sec">Visibility</div>
-          <div class="syn-grid">
-            <label>Show to Student<i class="chk"></i></label><label>Show to Parent<i class="chk"></i></label>
-            <label>Hide Until<i class="sel"></i></label><label>Allow Drop Box<i class="chk"></i></label>
-          </div>
-          <div class="syn-sec">Description</div>
-          <div class="syn-area"></div>
-        </div>
-      </figure>
-
-      <figure class="v-new reveal">
-        <figcaption><b class="gold">Hemisphere</b> The same assignment</figcaption>
-        <div class="new-form" aria-hidden="true">
-          <label>Title <i><span class="type" style="--n:11;--t:.2s">Homework 12</span></i></label>
-          <div class="two">
-            <label>Class <i><span class="type" style="--n:19;--t:1s">Algebra 1, Period 3</span></i></label>
-            <label>Due <i><span class="type" style="--n:11;--t:1.9s">Friday, 3pm</span></i></label>
-          </div>
-          <label>Questions <i class="chips"><b style="--t:2.6s">Word problems · 5</b><b style="--t:2.9s">Inequalities · 3</b></i></label>
-          <div class="defaults">
-            <small>Filled in from your class settings</small>
-            <p><b>20 points</b><b>Homework category</b><b>Quarter 2</b><b>Late work: 2 days</b><b>Visible to students and parents</b><u>Change</u></p>
-          </div>
-          <p class="send"><span>AI hints: off</span><b>Assign</b></p>
-        </div>
-        <div class="results" aria-hidden="true">
-          <div><small>Turned in</small><b>26 <s>of 28</s></b></div>
-          <div><small>Average</small><b>81%</b></div>
-          <div><small>Most missed</small><b>Question 4</b></div>
-          <div><small>Need a look</small><b>3 students</b></div>
-        </div>
-      </figure>
-    </div>
-
-    <div class="notes reveal">
-      <p><b>Nothing is left out.</b> You type the four things that change every time. Points, category, grading period, late policy and who can see it are filled in from the class settings, and you can change any of them.</p>
-      <p><b>You get more back than a grade.</b> Once it's due, the same screen shows who turned it in, the average, the question most people missed and which students need a look.</p>
-    </div>
-    <p class="sr-only">Illustration. On the left, a dense gradebook form with nineteen fields. On the right, the Hemisphere form for the same assignment, with four fields to type and the rest pre-filled, followed by a results summary.</p>
-  </div>
-</section>
-
-<!-- ───────────── 4. Curriculum ───────────── -->
-<section class="block curriculum" id="curriculum">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="label">Your curriculum</p>
-      <h2>Keep teaching what you already teach.</h2>
-      <p>Hemisphere doesn't come with a curriculum you have to switch to. Teachers upload their own lessons, or import the ones they already have in other tools, and file each one under a topic. Everything else in the app runs on those same topics.</p>
-    </div>
-
-    <div class="flow reveal" aria-hidden="true">
-      <div class="f-col">
-        <small>What you bring</small>
-        <p><span>Unit 4 notes.pdf</span><em>Uploaded</em></p>
-        <p><span>Word problems worksheet.pdf</span><em>Uploaded</em></p>
-        <p><span>Slope-intercept lesson</span><em>Imported from class notebook</em></p>
-      </div>
-      <div class="f-hub">
-        <small>Filed under a topic</small>
-        <b>Word problems</b>
-      </div>
-      <div class="f-col">
-        <small>What uses that topic</small>
-        <p><span>Quizzes</span><em>12 questions</em></p>
-        <p><span>Homework</span><em>Homework 12</em></p>
-        <p><span>Adaptive test</span><em>A level for each student</em></p>
-        <p><span>Reports</span><em>Class average 54%</em></p>
-      </div>
-    </div>
-    <div class="notes reveal">
-      <p><b>Why this matters.</b> When a report says the class is weakest on word problems, the lessons, quiz questions and homework for word problems are already in one group. You know what to go back to.</p>
-      <p><b>Importing is quick.</b> Lessons that already live in another tool can be ticked and imported in one go. Each one keeps a label saying where it came from, and importing the same lesson twice does not create a duplicate.</p>
-    </div>
-    <p class="sr-only">Diagram. Three of a teacher's own lessons are filed under the topic Word problems. That topic is then used by quizzes, homework, the adaptive test and reports.</p>
-  </div>
-</section>
-
-<!-- ───────────── 5. Ask ───────────── -->
-<section class="block ask" id="ask">
-  <div class="wrap ask-grid">
-    <div class="head reveal">
-      <p class="label">Ask</p>
-      <h2>Ask it a question. Out loud, if you want.</h2>
-      <p>A teacher can type a question about their class or say it into the mic, and Hemisphere looks the answer up in that class's grades.</p>
-      <p>It is a lookup. No AI model writes the answer, so it can't make one up.</p>
-      <div class="asks" id="asks">
-        <small>Try one</small>
-        <button type="button" class="on">Who is struggling with word problems?</button>
-        <button type="button">Who hasn't turned in Homework 12?</button>
-        <button type="button">Which topic should I reteach?</button>
-        <button type="button">How is Maya doing?</button>
-      </div>
-    </div>
-
-    <div class="ask-demo reveal" id="ask-demo">
-      <div class="ask-top" aria-hidden="true">
-        <div class="mic"><span></span><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-        <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-      <p class="heard" id="ask-text">Who is struggling with word problems?</p>
-      <div class="answer" id="ask-answer" aria-live="polite">
-        <small>From the gradebook · Algebra 1, Period 3</small>
-        <p class="a-lead"><b>4 students</b> are below grade level in Word problems.</p>
-        <ul>
-          <li><span>Maya R.</span><em>Below</em><b>48%</b></li>
-          <li><span>Devon K.</span><em>Below</em><b>51%</b></li>
-          <li><span>Theo L.</span><em>Below</em><b>55%</b></li>
-          <li><span>Anya S.</span><em>Below</em><b>57%</b></li>
-        </ul>
-      </div>
-      <p class="sample">Sample data, not real students.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 6. Also ───────────── -->
-<section class="block also" id="also">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="label">Also</p>
-      <h2>Smaller jobs it takes off the list.</h2>
-    </div>
-
-    <div class="trio">
-      <article class="b-card reveal">
-        <h3>Homework grades itself</h3>
-        <p>Work done in Hemisphere is graded when it's turned in. The teacher only looks at the answers that need a person.</p>
-        <ul class="checks" aria-hidden="true">
-          <li><span>Question 1</span><b class="ok">Right</b></li>
-          <li><span>Question 2</span><b class="ok">Right</b></li>
-          <li><span>Question 3</span><b class="no">Wrong</b></li>
-          <li class="sum"><span>Graded automatically</span><b>2 of 3</b></li>
-        </ul>
-      </article>
-
-      <article class="b-card reveal">
-        <h3>The calendar fills itself in</h3>
-        <p>Set a quiz or a due date once and it shows up on the class calendar, for the teacher and for every student.</p>
-        <div class="week" aria-hidden="true">
-          <div><small>Tue</small><b style="--t:.3s">Homework 12</b></div>
-          <div><small>Wed</small></div>
-          <div><small>Thu</small><b class="q" style="--t:.8s">Quiz: Unit 4</b></div>
-          <div><small>Fri</small><b style="--t:1.3s">Essay draft</b></div>
-        </div>
-      </article>
-
-      <article class="b-card reveal">
-        <h3>Attendance in a few taps <span class="tag">Planned</span></h3>
-        <p>Tap whoever is missing and everyone else is marked present. Not built yet. It is next on the roadmap.</p>
-        <div class="seats" aria-hidden="true">
-          <i>MR</i><i>DK</i><i>TL</i><i class="out">AS</i><i>JP</i><i>NC</i>
-          <i>EV</i><i>RB</i><i>SO</i><i>KM</i><i class="out">LW</i><i>HG</i>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 7. Adaptive test ───────────── -->
-<section class="scene adapts" id="adapts" data-scene data-steps="0,.3,.57,.84" style="--len:250">
-  <div class="pin split">
-    <div class="steps">
-      <div class="step" data-at="0">
-        <p class="label">Tests that adapt</p>
-        <h2>The test ends when it has its answer.</h2>
-        <p>Most tests are the same length for every student. Ours asks five questions at a time and marks each set as below, at, or above grade level.</p>
-      </div>
-      <div class="step" data-at="1">
-        <p class="label">Second set</p>
-        <h2>It only keeps going if it needs to.</h2>
-        <p>This student got all five right. One set is not enough to be sure, so they get a second. This time it is 3 of 5, which is at grade level.</p>
-      </div>
-      <div class="step" data-at="2">
-        <p class="label">Third set</p>
-        <h2>Same level twice in a row is enough.</h2>
-        <p>3 of 5 again. Two sets in a row at the same level settles the topic, and the test moves on to the next one.</p>
-      </div>
-      <div class="step" data-at="3">
-        <p class="label gold">Settled</p>
-        <h2>10 or 15 questions per topic, never more.</h2>
-        <p>This is the Scoring Window, a method we designed for Hemisphere. Students spend less time on tests, and teachers still get a level for every topic.</p>
-      </div>
-    </div>
-
-    <div class="stage-fit" aria-hidden="true">
-      <div class="stage" data-w="620" data-h="470">
-        <div class="sw" id="sw">
-          <p class="sw-topic"><small>Topic</small>Word problems</p>
-          <div class="sw-row" data-l="2">
-            <small>Set 1</small>
-            <div class="dots"><i class="ok on"></i><i class="ok on"></i><i class="ok on"></i><i class="ok on"></i><i class="ok on"></i></div>
-            <b class="on">5 of 5 · Above</b>
-          </div>
-          <div class="sw-row" data-l="1">
-            <small>Set 2</small>
-            <div class="dots"><i class="ok on"></i><i class="no on"></i><i class="ok on"></i><i class="ok on"></i><i class="no on"></i></div>
-            <b class="on">3 of 5 · At</b>
-          </div>
-          <div class="sw-row" data-l="1">
-            <small>Set 3</small>
-            <div class="dots"><i class="ok on"></i><i class="ok on"></i><i class="no on"></i><i class="ok on"></i><i class="no on"></i></div>
-            <b class="on">3 of 5 · At</b>
-          </div>
-          <div class="sw-meter" data-l="1">
-            <span>Above</span><span>At</span><span>Below</span>
-            <i></i>
-          </div>
-          <p class="sw-done on"><b>Settled: at grade level</b><span>15 questions, then on to the next topic.</span></p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 8. Numbers ───────────── -->
-<section class="numbers" aria-label="Hemisphere in numbers">
-  <div class="wrap">
-    <div class="num reveal"><b data-count="1">1</b><p>sign-in for the whole school day</p></div>
-    <div class="num reveal"><b data-count="5">5</b><p>sections: Assessment, Course, Library, Homework, Tutoring</p></div>
-    <div class="num reveal"><b data-count="15">15</b><p>questions at most to settle a topic</p></div>
-    <div class="num reveal"><b data-count="0" data-from="9">0</b><p>student data sold or used for ads</p></div>
-  </div>
-</section>
-
-<!-- ───────────── 9. Rules ───────────── -->
-<section class="block rules" id="rules">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="label">Privacy and AI</p>
-      <h2>Rules we wrote down before any code.</h2>
-    </div>
-    <ol class="plist">
-      <li class="reveal">
-        <h3>AI is off unless a teacher turns it on.</h3>
-        <p>It gets switched on for one assignment and one window of time, and the teacher can take it back. Every part of Hemisphere works with AI off.</p>
-        <div class="p-demo" aria-hidden="true"><span class="switch auto"></span><small class="sw-label"><b>Off</b><b>On for Homework 12, until Fri 3pm</b></small></div>
-      </li>
-      <li class="reveal">
-        <h3>The tutor gives hints and never the answer.</h3>
-        <p>It asks questions that point the student in the right direction. If a final answer slips through, it gets blocked, logged and shown to the teacher.</p>
-      </li>
-      <li class="reveal">
-        <h3>Student data is never sold.</h3>
-        <p>It is not sold and it is not used for advertising. We only collect what the app needs to run, and each piece has an owner, a rule for who can see it and a rule for when it's deleted.</p>
-      </li>
-      <li class="reveal">
-        <h3>It has to work every day.</h3>
-        <p>Hemisphere runs in the browser on a school Chromebook with nothing to install. Reliability comes before new features.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<!-- ───────────── 10. Contact ───────────── -->
-<section class="contact" id="contact">
-  <div class="wrap">
-    <div class="c-card reveal">
-      <p class="label gold">Contact</p>
-      <h2>Not in the Bellevue School District? Email us here.</h2>
-      <a class="mail" href="mailto:hemisphere@altmail.kr">hemisphere@altmail.kr</a>
-      <p>This is the address we use for schools and organizations outside our district. Messages from it are from the Hemisphere team.</p>
-    </div>
-    <ol class="status reveal">
-      <li class="done"><b>Working prototype</b><span>Running now, on made-up student data</span></li>
-      <li><b>Teacher feedback</b><span>Next</span></li>
-      <li><b>A small classroom trial</b><span>With a teacher who volunteers</span></li>
-      <li><b>Schools that can't afford the alternatives</b><span>The reason Hemisphere is nonprofit</span></li>
-    </ol>
-  </div>
-
-  <footer class="foot">
-    <div class="wrap">
-      <a class="brand" href="#top"><svg width="26" height="26"><use href="#mark"/></svg>Hemisphere Education</a>
-      <p>Built by Sahil, Aarav, Alex and Nathan, students in the Bellevue School District.</p>
-      <p class="fine">A student project, not an official district product. Every screen on this page shows sample data.</p>
-      <p class="fine"><button class="motion-switch motion-switch--foot" type="button" data-motion-switch="footer" hidden></button></p>
-    </div>
-  </footer>
 </section>
 
 </main>
-<script src="js/globe.js" defer></script>
-<script src="js/main.js" defer></script>
+
+<script src="js/tutor.js" defer></script>
 </body>
 </html>
