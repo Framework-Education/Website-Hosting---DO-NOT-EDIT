@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en" class="tour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Framework Education</title>
+<meta name="description" content="How Framework Education works, part by part: one app, testing, finding a level, assignments, curriculum, Ask, the tutor and privacy.">
+<meta name="theme-color" content="#120b24">
+<meta property="og:title" content="How it works · Framework Education">
+<meta property="og:description" content="Testing, assignments, grades and tutoring in one app, built by students.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>
+  // Two choices are made before the page is drawn, so it never flashes the wrong look.
+  // "motion": animation is on unless the device asks for reduced motion, or the visitor
+  //   has switched it off (or on) with the Animation box. Remembered as fw-motion.
+  // data-theme: dark unless the visitor has chosen light. Remembered as fw-theme.
+  (function () {
+    var root = document.documentElement, motion = null, theme = null;
+    root.classList.add('js');
+    try { motion = localStorage.getItem('fw-motion'); theme = localStorage.getItem('fw-theme'); } catch (e) {}
+    var asksForLess = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (motion === 'on' || (motion !== 'off' && !asksForLess)) root.classList.add('motion');
+    root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+  })();
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24">
+    <rect width="7" height="24" fill="currentColor"/><rect x="9" width="15" height="7" fill="currentColor"/><rect x="9" y="9" width="10" height="7" style="fill: var(--logo-accent, #e2b84f)"/>
+  </symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</svg>
+
+<canvas id="globe" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="grid">
+    <a class="wordmark" href="./" aria-label="Frameworked, Framework Education: home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg><span>Framework<i>ed</i></span></a>
+    <div class="tools">
+      <label class="switch-box"><input type="checkbox" data-motion-switch><span>Animation</span></label>
+      <button class="icon" type="button" data-theme-switch><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="contact" href="./">Home</a>
+    </div>
+  </div>
+</header>
+
+<!-- The way through the page, down the left side: every section, how far you have read, and a button for the next one. -->
+<nav class="rail" aria-label="Sections">
+  <i class="read" aria-hidden="true"></i>
+  <a href="#one-app">One app</a>
+  <a href="#testing">Testing</a>
+  <a href="#adaptive">Finding a level</a>
+  <a href="#assignments">Assignments</a>
+  <a href="#curriculum">Curriculum</a>
+  <a href="#ask">Ask</a>
+  <a href="#tutor-section">The tutor</a>
+  <a href="#also">Smaller jobs</a>
+  <a href="#compare">Compared</a>
+  <a href="#rules">Privacy</a>
+  <a href="#faq">Questions</a>
+  <a href="#contact">Contact</a>
+  <button class="next" type="button" data-next>Next</button>
+</nav>
+
+<main id="main">
+
+<!-- Every section below: the claim on the left, the element on the right, using the full
+     width. A "story" is pinned to the window while you scroll through it: the claims
+     change in place and the element changes with them. -->
+
+<!-- ───────── 1. One app ───────── -->
+<section class="section story" id="one-app" data-story style="--len:300">
+  <div class="grid">
+    <div class="claim steps">
+      <div class="step">
+        <h2>How many apps does it take to teach one class?</h2>
+        <p>Tests are in one app, grades are in another and assignments are in a third. Then there's the class notebook, and messages. Most of these were built a long time ago and they don't share anything with each other.</p>
+      </div>
+      <div class="step">
+        <h2>And how often does each one sign you out?</h2>
+        <p>We surveyed teachers at our school. The complaints we heard most were too many platforms, signing in over and over, and tools crashing in the middle of class.</p>
+      </div>
+      <div class="step">
+        <h2>What if we put it all in one app, with one sign-in?</h2>
+        <p>Assessment, coursework, the library, homework and tutoring are in the same place. If a school already keeps grades or assignments somewhere else, those get pulled in and labelled, so you can see where each one came from.</p>
+      </div>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="820">
+        <div class="stage apps" aria-hidden="true">
+          <div class="win" data-until="2.04" style="--x:-235px;--y:-140px;--r:-7deg;--i:0"><b>Testing app</b><u></u><u></u><u></u><u></u><span class="lock appear" data-from="1.12">Session expired<i>Sign in again</i></span></div>
+          <div class="win" data-until="2.09" style="--x:215px;--y:-150px;--r:5deg;--i:1"><b>Gradebook</b><u></u><u></u><u></u><u></u><span class="lock appear" data-from="1.27">Session expired<i>Sign in again</i></span></div>
+          <div class="win" data-until="2.14" style="--x:-15px;--y:-10px;--r:-2deg;--i:2"><b>Assignments</b><u></u><u></u><u></u><u></u><span class="lock appear" data-from="1.42">Signed out<i>Sign in again</i></span></div>
+          <div class="win" data-until="2.19" style="--x:-250px;--y:135px;--r:4deg;--i:3"><b>Class notebook</b><u></u><u></u><u></u><u></u><span class="lock appear" data-from="1.57">Signed out<i>Sign in again</i></span></div>
+          <div class="win" data-until="2.24" style="--x:235px;--y:135px;--r:-5deg;--i:4"><b>Messages</b><u></u><u></u><u></u><u></u><span class="lock appear" data-from="1.72">Session expired<i>Sign in again</i></span></div>
+
+          <!-- The one window they fold into. Sample data only. -->
+          <div class="product app appear" data-from="2.3">
+            <div class="app-rail"><svg viewBox="0 0 24 24"><use href="#mark"/></svg><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="app-nav"><strong>Algebra 1</strong><small>Period 3</small><span class="on">Overview</span><span>Calendar</span><span>Assessment</span><span>Course</span><span>Library</span><span>Homework</span><span>Tutoring</span><small>Teacher tools</small><span>Gradebook</span><span>Reports</span></div>
+            <div class="app-main">
+              <p class="app-top"><span>Algebra 1 / Period 3 / <b>Overview</b></span><span>Ms. Rivera</span></p>
+              <div class="tiles"><p class="appear" data-from="2.42"><small>Class average</small><b>84%</b></p><p class="appear" data-from="2.48"><small>Need a check-in</small><b>3</b></p><p class="appear" data-from="2.54"><small>Due this week</small><b>2</b></p><p class="appear" data-from="2.6"><small>Missing work</small><b>4</b></p></div>
+              <div class="app-two">
+                <div class="card appear" data-from="2.66"><small>Class average, last 6 weeks</small><svg class="chart" viewBox="0 0 300 96"><g class="grid-lines"><path d="M24 12H296M24 36H296M24 60H296M24 84H296"/></g><g class="axis"><text x="0" y="15">100</text><text x="4" y="39">80</text><text x="4" y="63">60</text><text x="4" y="87">40</text></g><path class="area" d="M30 62L82 58L134 50L186 53L238 42L290 36V84H30Z"/><path class="target" d="M24 36H296"/><path class="line" d="M30 62L82 58L134 50L186 53L238 42L290 36"/><g class="dots"><circle cx="30" cy="62" r="3"/><circle cx="82" cy="58" r="3"/><circle cx="134" cy="50" r="3"/><circle cx="186" cy="53" r="3"/><circle cx="238" cy="42" r="3"/><circle cx="290" cy="36" r="3.6"/></g></svg></div>
+                <div class="card appear" data-from="2.73"><small>For your attention</small><ul class="rows"><li><span>Maya R.</span><em class="warn">Down 12 points</em></li><li><span>Devon K.</span><em class="warn">2 missing</em></li><li><span>Word problems</span><em class="warn">Weakest topic</em></li></ul></div>
+              </div>
+              <div class="card appear" data-from="2.8"><small>Recent work</small><ul class="rows"><li><span>Unit 3 test</span><em>Imported: gradebook</em><b>88%</b></li><li><span>Homework 11</span><em>Made in Framework</em><b>81%</b></li><li><span>Essay draft</span><em>Imported: assignments</em><b>Turned in</b></li><li><span>Unit 4 quiz</span><em>Made in Framework</em><b>72%</b></li></ul></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 2. Testing ───────── -->
+<section class="section story" id="testing" data-story style="--len:500">
+  <div class="grid">
+    <div class="claim steps">
+      <div class="step">
+        <h2>A test gives you a score. Then what?</h2>
+        <p>The testing tools schools use now report a score, a level and a percentile. Working out why the class landed there, and what to do about it, is left to the teacher.</p>
+      </div>
+      <div class="step">
+        <h2>Which topic pulled the score down?</h2>
+        <p>We split the same test up by topic. In this example the class did fine on linear equations and graphing. Word problems is what pulled the average down to 72%.</p>
+      </div>
+      <div class="step">
+        <h2>Which questions did the class miss?</h2>
+        <p>19 of the 28 students got question 7 wrong, so that is the one to review in class.</p>
+      </div>
+      <div class="step">
+        <h2>Who is falling behind?</h2>
+        <p>Every student has a trend line. If someone's scores have been dropping for a few weeks, the teacher sees it now, well before report cards.</p>
+      </div>
+      <div class="step">
+        <h2>And who needs you today?</h2>
+        <p>We say it in plain words: who to check in with, and why. One click starts a conversation with that student, and their reply comes back to the same place.</p>
+      </div>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="906">
+        <div class="product report" aria-hidden="true">
+          <div class="p-bar"><span>Unit 4 quiz</span><span>Algebra 1 · 28 students</span></div>
+          <div class="report-body">
+            <div class="r-score">
+              <small>Class average</small><b>72%</b>
+              <p><span>Level</span>At grade level</p><p><span>Percentile</span>58th</p>
+              <small class="sub">Spread of scores</small>
+              <div class="hist"><i style="--h:8"></i><i style="--h:14"></i><i style="--h:22"></i><i style="--h:40"></i><i style="--h:68"></i><i style="--h:100"></i><i style="--h:82"></i><i style="--h:46"></i><i style="--h:20"></i></div>
+              <div class="hist-axis"><span>30</span><span>65</span><span>100</span></div>
+            </div>
+            <div class="r-block topic" data-from="1">
+              <small>By topic <em>▏last unit</em></small>
+              <p style="--v:86;--was:82" data-from="1.2"><span>Linear equations</span><i></i><b>86%</b><u class="up">+4</u></p>
+              <p style="--v:78;--was:79" data-from="1.32"><span>Graphing</span><i></i><b>78%</b><u>−1</u></p>
+              <p style="--v:70;--was:66" data-from="1.44"><span>Inequalities</span><i></i><b>70%</b><u class="up">+4</u></p>
+              <p style="--v:54;--was:63" data-from="1.56" class="weak"><span>Word problems</span><i></i><b>54%</b><u class="down">−9</u></p>
+              <div class="r-foot appear" data-from="1.72"><div><span>Strongest</span><b>Linear equations</b></div><div class="warn"><span>Review next</span><b>Word problems, down 9 points</b></div></div>
+            </div>
+            <div class="r-block missed" data-from="2">
+              <small>Most missed</small>
+              <p style="--v:68" data-from="2.25"><b>Question 7</b><em>Word problems</em><i></i><span>19 of 28</span></p>
+              <p style="--v:57" data-from="2.42"><b>Question 12</b><em>Word problems</em><i></i><span>16 of 28</span></p>
+              <p style="--v:39" data-from="2.59"><b>Question 3</b><em>Inequalities</em><i></i><span>11 of 28</span></p>
+            </div>
+            <div class="r-wide" data-from="3"><div class="r-block behind">
+              <small>Falling behind <em>┄ class average</em></small>
+              <svg class="chart" viewBox="0 0 540 120"><g class="grid-lines"><path d="M28 12H536M28 44H536M28 76H536M28 108H536"/></g><g class="axis"><text x="0" y="15">100</text><text x="6" y="47">75</text><text x="6" y="79">50</text><text x="6" y="111">25</text><text x="34" y="120" class="x">W1</text><text x="130" y="120" class="x">W2</text><text x="226" y="120" class="x">W3</text><text x="322" y="120" class="x">W4</text><text x="418" y="120" class="x">W5</text><text x="510" y="120" class="x">W6</text></g><path class="avg" pathLength="1" d="M40 46L136 44L232 42L328 43L424 40L520 38"/><path class="a" pathLength="1" d="M40 40L136 42L232 50L328 56L424 64L520 71"/><path class="a" pathLength="1" d="M40 50L136 50L232 58L328 62L424 70L520 76"/><path class="a" pathLength="1" d="M40 56L136 60L232 62L328 70L424 74L520 80"/><g class="dots" data-from="3.72"><circle cx="520" cy="71" r="3.5"/><circle cx="520" cy="76" r="3.5"/><circle cx="520" cy="80" r="3.5"/></g></svg>
+              <div><p data-from="3.5"><span>Maya R.</span><b>−12 points</b></p><p data-from="3.62"><span>Devon K.</span><b>−11 points</b></p><p data-from="3.74"><span>Theo L.</span><b>−10 points</b></p></div>
+            </div></div>
+            <div class="r-help appear" data-from="4.08">
+              <small>For your attention</small>
+              <p class="who"><b>Maya R.</b> has dropped 12 points in four weeks, mostly on word problems.</p>
+              <p class="say you appear" data-from="4.34">Hi Maya, word problems have been tough lately. Want to go through a few on Thursday at lunch?</p>
+              <p class="say appear" data-from="4.6">Yes please. Thank you.</p>
+              <p class="act appear" data-from="4.82"><span>Check in</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 3. Tests that adapt ───────── -->
+<section class="section story" id="adaptive" data-story style="--len:370">
+  <div class="grid">
+    <div class="claim steps">
+      <div class="step">
+        <h2>How many questions does it take to find a student's level?</h2>
+        <p>When you test the class on a topic, everyone sits the same test. Finding each student's level is different, and that test doesn't have to be the same length for everyone. Ours asks five questions at a time and marks each set as below, at, or above grade level.</p>
+      </div>
+      <div class="step">
+        <h2>When does a test know enough?</h2>
+        <p>This student got all five right. One set is not enough to be sure, so they get a second. This time it is 3 of 5, which is at grade level.</p>
+      </div>
+      <div class="step">
+        <h2>Same level twice in a row is enough.</h2>
+        <p>3 of 5 again. Two sets in a row at the same level settles the topic, and the test moves on to the next one.</p>
+      </div>
+      <div class="step">
+        <h2>How long does that take? 10 or 15 questions.</h2>
+        <p>Never more, for any topic. This is the Scoring Window, a method we designed for Framework. Finding a level takes less class time, and teachers still get one for every topic.</p>
+      </div>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="760">
+        <div class="product window" aria-hidden="true">
+          <div class="p-bar"><span>Assessment</span><span>Topic: Word problems</span></div>
+          <div class="window-body">
+            <div class="sw-row"><small>Set 1</small><p><i class="y" data-from="0.14"></i><i class="y" data-from="0.24"></i><i class="y" data-from="0.34"></i><i class="y" data-from="0.44"></i><i class="y" data-from="0.54"></i></p><b data-from="0.7">5 of 5 · Above</b></div>
+            <div class="sw-row" data-from="1"><small>Set 2</small><p><i class="y" data-from="1.14"></i><i class="n" data-from="1.24"></i><i class="y" data-from="1.34"></i><i class="y" data-from="1.44"></i><i class="n" data-from="1.54"></i></p><b data-from="1.7">3 of 5 · At</b></div>
+            <div class="sw-row" data-from="2"><small>Set 3</small><p><i class="y" data-from="2.14"></i><i class="y" data-from="2.24"></i><i class="n" data-from="2.34"></i><i class="y" data-from="2.44"></i><i class="n" data-from="2.54"></i></p><b data-from="2.7">3 of 5 · At</b></div>
+            <div class="sw-meter"><span>Above</span><span>At</span><span>Below</span><i></i></div>
+            <p class="sw-done appear" data-from="3.2"><b>Settled: at grade level</b><span>15 questions, then on to the next topic.</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 4. Assignments ───────── -->
+<section class="section story" id="assignments" data-story style="--len:300">
+  <div class="grid">
+    <div class="claim steps">
+      <div class="step">
+        <h2>Why does one assignment take so long to make?</h2>
+        <p>Teachers told us this is the task that takes the most time. In the gradebook most schools use, a new assignment is a long form full of dropdowns, and most of them get the same answer every time.</p>
+      </div>
+      <div class="step">
+        <h2>What actually changes each time?</h2>
+        <p>Four things, so that is what you type. Points, category, grading period, late policy and who can see it are filled in from the class settings. Nothing is left out, and you can change any of them.</p>
+      </div>
+      <div class="step">
+        <h2>And what do you get back?</h2>
+        <p>More than a column of grades. Once it's due, the same screen shows who turned it in, the average, the question most people missed and which students need a look.</p>
+      </div>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="1010">
+        <div class="forms" aria-hidden="true">
+          <div>
+            <p class="cap"><b>Now</b> A typical gradebook form</p>
+            <!-- A stand-in for the kind of gradebook form schools use today. -->
+            <div class="oldform">
+              <div class="of-title">Grade Book › Assignment</div>
+              <div class="of-tools"><b>Save</b><b>Save &amp; New</b><b>Save &amp; Close</b><b>Undo</b><b>Delete</b></div>
+              <div class="of-tabs"><b class="on">Assignment</b><b>Standards</b><b>Resources</b><b>Students</b><b>Options</b></div>
+              <div class="of-sec">Assignment Detail</div>
+              <div class="of-grid"><label>Assignment Name<i></i></label><label>Class(es)<i class="s"></i></label><label>Assignment Type<i class="s"></i></label><label>Subject<i class="s"></i></label><label>Assign Date<i class="s"></i></label><label>Due Date<i class="s"></i></label><label>Grading Period<i class="s"></i></label><label>Category Weight<i class="n"></i></label></div>
+              <div class="of-sec">Scoring</div>
+              <div class="of-grid"><label>Score Type<i class="s"></i></label><label>Max Score<i class="n"></i></label><label>Points<i class="n"></i></label><label>Grade Scale<i class="s"></i></label><label>Extra Credit<i class="c"></i></label><label>Show Only When Scored<i class="c"></i></label></div>
+              <div class="of-sec">Visibility</div>
+              <div class="of-grid"><label>Show to Student<i class="c"></i></label><label>Show to Parent<i class="c"></i></label><label>Hide Until<i class="s"></i></label><label>Allow Drop Box<i class="c"></i></label></div>
+              <div class="of-sec">Description</div>
+              <div class="of-area"></div>
+            </div>
+          </div>
+          <div>
+            <p class="cap"><b class="us">Framework</b> The same assignment</p>
+            <div class="product newform">
+              <div class="p-bar"><span>New assignment</span><span>Algebra 1</span></div>
+              <div class="nf-body">
+                <label>Title<i><span class="typed" data-from="1.08">Homework 12</span></i></label>
+                <div class="two"><label>Class<i><span class="typed" data-from="1.22">Algebra 1, Period 3</span></i></label><label>Due<i><span class="typed" data-from="1.36">Friday, 3:00 pm</span></i></label></div>
+                <label>Questions<i><b class="appear" data-from="1.5">Word problems · 5</b><b class="appear" data-from="1.58">Inequalities · 3</b></i></label>
+                <div class="nf-defaults appear" data-from="1.72"><small>Filled in from your class settings</small><p><b>20 points</b><b>Homework category</b><b>Quarter 2</b><b>Late work: 2 days</b><b>Visible to students and parents</b><u>Change</u></p></div>
+                <p class="nf-send"><span>AI hints: off</span><b>Assign</b></p>
+                <div class="nf-results appear" data-from="2.1">
+                  <p class="appear" data-from="2.2"><small>Turned in</small><b>26 of 28</b></p>
+                  <p class="appear" data-from="2.35"><small>Average</small><b>81%</b></p>
+                  <p class="appear" data-from="2.5"><small>Most missed</small><b>Question 4</b></p>
+                  <p class="appear" data-from="2.65"><small>Need a look</small><b>3 students</b></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 5. Curriculum ───────── -->
+<section class="section story" id="curriculum" data-story style="--len:300">
+  <div class="grid">
+    <div class="claim steps">
+      <div class="step">
+        <h2>Why should new software mean a new curriculum?</h2>
+        <p>We don't hand you a curriculum to switch to. Teachers upload their own lessons, or import the ones they already have in other tools.</p>
+      </div>
+      <div class="step">
+        <h2>Where does each lesson go?</h2>
+        <p>Each lesson is filed under the topic it teaches. It keeps a label saying where it came from, and importing the same lesson twice does not create a duplicate.</p>
+      </div>
+      <div class="step">
+        <h2>What does a topic connect?</h2>
+        <p>Quizzes, homework, the adaptive test and reports all run on those same topics. When a report says the class is weakest on word problems, the lessons for word problems are already in one group, so you know what to go back to.</p>
+      </div>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="1060">
+        <div class="flow" aria-hidden="true">
+          <div class="product f-col"><small>What you bring</small><ul class="rows"><li class="appear" data-from="0.2"><span>Unit 4 notes.pdf</span><em>Uploaded</em></li><li class="appear" data-from="0.36"><span>Word problems worksheet.pdf</span><em>Uploaded</em></li><li class="appear" data-from="0.52"><span>Slope-intercept lesson</span><em>Imported: class notebook</em></li><li class="appear" data-from="0.68"><span>Unit 4 review slides</span><em>Imported: assignments</em></li></ul></div>
+          <div class="f-hub appear" data-from="1.15"><small>Filed under a topic</small><b>Word problems</b></div>
+          <div class="product f-col appear" data-from="2.1"><small>What uses that topic</small><ul class="rows"><li class="appear" data-from="2.28"><span>Quizzes</span><b>12 questions</b></li><li class="appear" data-from="2.44"><span>Homework</span><b>Homework 12</b></li><li class="appear" data-from="2.6"><span>Adaptive test</span><b>A level for each student</b></li><li class="appear" data-from="2.76"><span>Reports</span><b>Class average 54%</b></li></ul></div>
+        </div>
+      </div>
+      <p class="sr-only">A teacher's own lessons are filed under the topic Word problems. That topic is then used by quizzes, homework, the adaptive test and reports.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 6. Ask ───────── -->
+<section class="section story" id="ask" data-story style="--len:480">
+  <div class="grid">
+    <div class="claim steps">
+      <div class="step">
+        <h2>What if you could just ask?</h2>
+        <p>Between classes there is no time to dig through a gradebook. A teacher can type a question about their class or say it into the mic, and we look the answer up in that class's grades.</p>
+      </div>
+      <div class="step">
+        <h2>Who still owes you work?</h2>
+        <p>Missing work is one question away, with every assignment each student has not turned in.</p>
+      </div>
+      <div class="step">
+        <h2>What should you reteach?</h2>
+        <p>The weakest topic comes back first, with the class average for every topic beside it.</p>
+      </div>
+      <div class="step">
+        <h2>How is one student doing?</h2>
+        <p>Ask by name and get that student's overall score, the trend, and each topic. The answer is looked up, so no AI model writes it and it cannot be made up.</p>
+      </div>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="700">
+        <div class="product voice answered" id="voice">
+          <div class="voice-top" aria-hidden="true">
+            <div class="mic"><span></span><span></span><svg><use href="#i-mic"/></svg></div>
+            <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="heard">“<span id="ask-text">Who is struggling with word problems?</span>”</p>
+          <div class="answer" id="ask-answer" aria-live="polite">
+            <small>From the gradebook · Algebra 1, Period 3</small>
+            <p class="ask-lead"><b>4 students</b> are below grade level in Word problems.</p>
+            <ul class="rows">
+              <li><span>Maya R.</span><em class="warn">Below</em><b>48%</b></li>
+              <li><span>Devon K.</span><em class="warn">Below</em><b>51%</b></li>
+              <li><span>Theo L.</span><em class="warn">Below</em><b>55%</b></li>
+              <li><span>Anya S.</span><em class="warn">Below</em><b>57%</b></li>
+            </ul>
+          </div>
+          <div class="asks" id="asks">
+            <button type="button" aria-pressed="true">Who is struggling with word problems?</button>
+            <button type="button" aria-pressed="false">Who hasn't turned in Homework 12?</button>
+            <button type="button" aria-pressed="false">Which topic should I reteach?</button>
+            <button type="button" aria-pressed="false">How is Maya doing?</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 7. The tutor ───────── -->
+<section class="section story" id="tutor-section" data-story style="--len:440">
+  <div class="grid">
+    <div class="claim steps">
+      <div class="step">
+        <h2>How do you prepare students for a world where they have to work things out themselves?</h2>
+        <p>The tutor gives hints and asks questions that point a student in the right direction. It never gives the answer.</p>
+      </div>
+      <div class="step">
+        <h2>What if a student just asks for the answer?</h2>
+        <p>The tutor says no and gives the next hint. If a final answer ever slips through, it is blocked, logged and shown to the teacher.</p>
+      </div>
+      <div class="step">
+        <h2>What if they guess?</h2>
+        <p>The tutor won't confirm a guess either. It asks the student to put the number back into the question and see whether it works.</p>
+      </div>
+      <div class="step">
+        <h2>So who finds the answer?</h2>
+        <p>The student does. You can try the tutor here: pick any of the questions under the conversation. These are its built-in hints, running in your browser. No AI model is involved.</p>
+      </div>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="700">
+        <!-- Not a recording: js/tutor.js runs the prototype's built-in hint rules. -->
+        <div class="product" id="tutor">
+          <div class="p-bar"><span>Homework 12</span><span>Question 5 of 8</span></div>
+          <div class="p-body">
+            <p class="p-notice">Your teacher has turned the tutor on for this assignment until 3:00 pm.</p>
+            <fieldset class="p-question">
+              <legend>Solve: 2x + 1 = 9</legend>
+              <div class="p-choices">
+                <label><input type="radio" name="q5"> x = 4</label>
+                <label><input type="radio" name="q5"> x = 5</label>
+                <label><input type="radio" name="q5"> x = 3</label>
+                <label><input type="radio" name="q5"> x = 8</label>
+              </div>
+            </fieldset>
+            <div class="p-tutor">
+              <h3 class="p-tutor-title">Ask the tutor for a hint</h3>
+              <ol class="p-talk" id="tutor-talk" aria-label="Conversation with the tutor about question 5" aria-live="polite" tabindex="0">
+                <li class="p-empty">Pick a question below. The tutor gives hints and asks questions. It never gives the answer.</li>
+              </ol>
+              <div class="p-ask" id="tutor-try" role="group" aria-label="Questions you can ask the tutor">
+                <button type="button">I don't know where to start</button>
+                <button type="button">Just tell me the answer</button>
+                <button type="button">Is it x = 5?</button>
+                <button type="button">I put 5 back in and it didn't work</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 8. Smaller jobs ───────── -->
+<section class="section" id="also">
+  <div class="grid">
+    <div class="claim reveal">
+      <h2>What else can we take off your list?</h2>
+      <p>A lot of a teacher's day goes to jobs a computer should already be doing.</p>
+    </div>
+    <div class="evidence">
+      <div class="sticky reveal" data-w="900" style="--d:1">
+        <div class="trio" aria-hidden="true">
+          <div class="product b-card">
+            <h3>Homework grades itself</h3>
+            <p>Work done in Framework is graded when it's turned in. The teacher only looks at the answers that need a person.</p>
+            <ul class="rows checks"><li><span>Question 1</span><em class="ok">Right</em></li><li><span>Question 2</span><em class="ok">Right</em></li><li><span>Question 3</span><em class="warn">Wrong</em></li><li><span>Graded automatically</span><b>2 of 3</b></li></ul>
+          </div>
+          <div class="product b-card">
+            <h3>The calendar fills itself in</h3>
+            <p>Set a quiz or a due date once and it shows up on the class calendar, for the teacher and for every student.</p>
+            <div class="week"><div><small>Tue</small><b>Homework 12</b></div><div><small>Wed</small></div><div><small>Thu</small><b class="q">Quiz: Unit 4</b></div><div><small>Fri</small><b>Essay draft</b></div></div>
+          </div>
+          <div class="product b-card">
+            <h3>Attendance in a few taps <span class="tag">Planned</span></h3>
+            <p>Tap whoever is missing and everyone else is marked present. Not built yet. It is next on the roadmap.</p>
+            <div class="seats"><i>MR</i><i>DK</i><i>TL</i><i class="out">AS</i><i>JP</i><i>NC</i><i>EV</i><i>RB</i><i>SO</i><i>KM</i><i class="out">LW</i><i>HG</i></div>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only">Three smaller jobs: homework that is graded automatically, a calendar that fills in from quizzes and due dates, and attendance, which is planned.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 9. Compared ───────── -->
+<section class="section" id="compare">
+  <div class="grid">
+    <div class="claim reveal">
+      <h2>What changes when the software adapts to you?</h2>
+      <p>Most school software asks the teacher to fit the tool. This is the same school day, side by side.</p>
+    </div>
+    <div class="evidence">
+      <table class="compare reveal" style="--d:1">
+        <thead><tr><th scope="col"><span class="sr-only">What</span></th><th scope="col">Most school software</th><th scope="col">Framework</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Where things live</th><td>Several apps, each with its own sign-in</td><td>One app, one sign-in</td></tr>
+          <tr><th scope="row">After a test</th><td>A score and a level</td><td>The weak topic, the missed questions, and who to check in with</td></tr>
+          <tr><th scope="row">Finding a student's level</th><td>A long test, the same length for every student</td><td>Stops when the level is clear: 10 or 15 questions a topic</td></tr>
+          <tr><th scope="row">A new assignment</th><td>A long form, filled in from scratch</td><td>Four fields. The rest comes from class settings</td></tr>
+          <tr><th scope="row">Curriculum</th><td>You fit your lessons to the tool</td><td>Yours, uploaded or imported</td></tr>
+          <tr><th scope="row">Reaching a student</th><td>A different app</td><td>A check-in from the same screen that showed the problem</td></tr>
+          <tr><th scope="row">AI</th><td>Varies by tool</td><td>Off until a teacher turns it on, for one assignment</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 10. Privacy and AI ───────── -->
+<section class="section" id="rules">
+  <div class="grid">
+    <div class="claim reveal">
+      <h2>How is student data protected?</h2>
+      <p>These are the four rules we wrote down before we wrote any code, and the privacy and security standards we will always comply with.</p>
+    </div>
+    <div class="evidence">
+      <ol class="rules reveal" style="--d:1">
+        <li><h3>AI is off unless a teacher turns it on.</h3><p>It gets switched on for one assignment and one window of time, and the teacher can take it back. Every part of Framework works with AI off.</p><p class="demo" aria-hidden="true"><i class="toggle"></i><span><b>Off</b><b>On for Homework 12, until Fri 3:00 pm</b></span></p></li>
+        <li><h3>Student data is never sold.</h3><p>It is not sold and it is not used for advertising. We only collect what the app needs to run, and each piece has an owner, a rule for who can see it and a rule for when it's deleted.</p></li>
+        <li><h3>It has to work every day.</h3><p>Framework runs in the browser on a school Chromebook with nothing to install. Reliability comes before new features.</p></li>
+        <li><h3>Nobody profits from it.</h3><p>Framework Education is a nonprofit. Money goes to running the platform, so that schools that can't afford the alternatives can use it too.</p></li>
+      </ol>
+      <div class="standards reveal" style="--d:2">
+        <h3>Standards we will always comply with</h3>
+        <p>We will always comply with these laws. The independent certifications will be in place before any school uses Framework with real students.</p>
+        <ul>
+          <li><b>FERPA</b><span>The federal law on student education records</span><em>Always comply</em></li>
+          <li><b>COPPA</b><span>The federal law on data from children under 13</span><em>Always comply</em></li>
+          <li><b>Washington SUPER Act</b><span>Our state's student data privacy law</span><em>Always comply</em></li>
+          <li><b>iKeepSafe FERPA and COPPA</b><span>Independent privacy certification for school software</span><em>Before launch</em></li>
+          <li><b>1EdTech TrustEd Apps</b><span>Data privacy review used by districts</span><em>Before launch</em></li>
+          <li><b>SOC 2 Type II</b><span>An audit of security controls over time</span><em>Before launch</em></li>
+          <li><b>WCAG 2.2 AA</b><span>Accessibility for every student and teacher</span><em>Always comply</em></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 11. Questions ───────── -->
+<section class="section" id="faq">
+  <div class="grid">
+    <div class="claim reveal">
+      <h2>Frequently asked questions</h2>
+    </div>
+    <div class="evidence">
+      <div class="faq reveal" style="--d:1">
+        <details open><summary>Can my class use it today?</summary><p>Not yet. Framework is a working prototype that runs on made-up student data. The next steps are feedback from teachers and then a small trial in one classroom.</p></details>
+        <details><summary>Does it replace the gradebook our school already has?</summary><p>It doesn't have to. Grades and assignments that live in other systems are pulled in and labelled with where they came from, so a school can keep its system of record.</p></details>
+        <details><summary>Does it use AI?</summary><p>Only where a teacher switches it on, for one assignment and a set time. The tutor gives hints and is blocked from giving final answers. The Ask box and the test analysis don't use an AI model at all.</p></details>
+        <details><summary>What happens to student data?</summary><p>It is never sold and never used for advertising. The app collects only what it needs to run, and every piece has an owner, a rule for who can see it and a rule for when it is deleted.</p></details>
+        <details><summary>What isn't built yet?</summary><p>Attendance is planned and not built. The links to other school systems run on stand-in data for now, until a district approves a real connection.</p></details>
+        <details><summary>Who is behind it?</summary><p>Framework Education was started by four students: Sahil, Aarav, Alex and Nathan. It is a nonprofit.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Contact ───────── -->
+<section class="closing" id="contact">
+  <div class="grid">
+    <div class="closing-text reveal">
+      <h2>Want to try it in a classroom?</h2>
+      <p class="lead">We are looking for teachers to try Framework with a class and tell us what to improve.</p>
+      <p><a class="mail" href="mailto:contact@frameworked.tech">contact@frameworked.tech</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="grid">
+    <div class="foot-brand">
+      <a class="wordmark" href="./" aria-label="Frameworked, Framework Education: home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg><span>Framework<i>ed</i></span></a>
+      <p class="meta">Our mission is school software that adapts to teachers, protects every student's privacy, and reaches the schools that can least afford it.</p>
+      <p class="foot-tools"><label class="switch-box"><input type="checkbox" data-motion-switch><span>Animation</span></label><button class="icon" type="button" data-theme-switch><svg aria-hidden="true"><use href="#i-moon"/></svg></button></p>
+    </div>
+    <nav class="foot-links" aria-label="Product">
+      <strong>Product</strong>
+      <a href="#one-app">One app</a><a href="#testing">Testing</a><a href="#adaptive">Finding a level</a><a href="#assignments">Assignments</a><a href="#curriculum">Curriculum</a><a href="#ask">Ask</a><a href="#tutor-section">The tutor</a>
+    </nav>
+    <nav class="foot-links" aria-label="About">
+      <strong>About</strong>
+      <a href="./">Home</a><a href="./#mission">Our mission</a><a href="#compare">How it compares</a><a href="#rules">Privacy and security</a><a href="#faq">FAQ</a><a href="mailto:contact@frameworked.tech">contact@frameworked.tech</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/globe.js" defer></script>
+<script src="js/tutor.js" defer></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>

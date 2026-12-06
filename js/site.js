@@ -13,6 +13,8 @@
 // 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
 //    Lists and rows lower down the page arrive one item at a time with the scroll.
 // 4. The header: which section you are in, the Animation switch, light and dark.
+//    On the scrolling page the sections are listed down the left side, with a Next button.
+//    A link to a section goes straight there instead of scrolling through everything between.
 // 5. Ask: while the section is pinned, the question is typed as you scroll and the
 //    answer follows it. The buttons play one on their own. The tutor (js/tutor.js)
 //    is played by the scroll in the same way.
@@ -53,7 +55,7 @@
   const tutor = window.fwTutor || { scroll() {}, rest() {} };
 
   // Lists outside the stories: each item waits until the scroll has brought its list far enough up.
-  const lists = [['.trio', '.b-card, .checks li, .week b, .seats i'], ['.compare', 'tbody tr'], ['.rules', ':scope > li'], ['.standards', 'li'], ['.faq', 'details']]
+  const lists = [['.summary', ':scope > li'], ['.trio', '.b-card, .checks li, .week b, .seats i'], ['.compare', 'tbody tr'], ['.rules', ':scope > li'], ['.standards', 'li'], ['.faq', 'details']]
     .flatMap(([list, items]) => $$(list).map((el) => ({ el, items: $$(items, el), shown: -1 })));
   for (const list of lists) for (const item of list.items) item.classList.add('seq');
   function sequence() {
@@ -70,7 +72,11 @@
 
   // ── 4. Header: where you are ──
   const bar = document.querySelector('.bar');
-  const links = $$('.bar nav a').map((a) => ({ a, section: document.querySelector(a.getAttribute('href')) })).filter((link) => link.section);
+  const links = $$('.bar nav a, .rail a').filter((a) => a.getAttribute('href').startsWith('#'))
+    .map((a) => ({ a, section: document.getElementById(a.getAttribute('href').slice(1)) })).filter((link) => link.section);
+  const rail = document.querySelector('.rail');
+  const nextButton = document.querySelector('[data-next]');
+  let nextLink = null;
 
   let queued = false;
   function update() {
@@ -92,6 +98,12 @@
     let here = null;
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
     for (const link of links) link.a.classList.toggle('here', link === here);
+    if (rail) {
+      rail.style.setProperty('--read', clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)).toFixed(4));
+      nextLink = links[links.indexOf(here) + 1] || null;
+      nextButton.hidden = !nextLink;
+      if (nextLink) nextButton.textContent = `Next: ${nextLink.a.textContent}`;
+    }
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
 
@@ -112,7 +124,7 @@
       let scale = Math.min(column / drawn, wide.matches ? 1.9 : 1);
       if (wide.matches && section.hasAttribute('data-story')) {
         panel.style.setProperty('--fit', '1');
-        scale = Math.min(scale, (window.innerHeight - 68 - 40) / panel.getBoundingClientRect().height);
+        scale = Math.min(scale, (window.innerHeight - bar.offsetHeight - 40) / panel.getBoundingClientRect().height);
       }
       panel.style.setProperty('--fit', Math.max(0.3, scale).toFixed(3));
     }
@@ -179,6 +191,8 @@
     window.scrollTo(0, Math.max(top - 68, window.scrollY + step.getBoundingClientRect().top - window.innerHeight * 0.28));
   }
   const main = document.getElementById('main');
+  // Wait for a fade, but never for long: a window in the background may not run it at all.
+  const faded = (fade) => Promise.race([fade.finished.catch(() => {}), new Promise((done) => setTimeout(done, 240))]);
   const boxes = $$('[data-motion-switch]');
   let switching = false;
   async function setMotion(on) {
@@ -190,7 +204,7 @@
     // A short fade covers the change of layout. It is done with the Web Animations
     // API so it still plays when the page's own animation is switched off.
     const fade = main.animate ? main.animate({ opacity: [1, 0] }, { duration: 160, easing: 'ease-in', fill: 'forwards' }) : null;
-    if (fade) await fade.finished.catch(() => {});
+    if (fade) await faded(fade);
     motion = on;
     root.classList.toggle('motion', on);
     for (const story of stories) story.at = -1;
@@ -204,6 +218,31 @@
     if (fade) { fade.cancel(); main.animate({ opacity: [0, 1] }, { duration: 320, easing: 'ease-out' }); }
     switching = false;
   }
+  // Going to a section: a pinned one is entered at the point where it pins.
+  function land(section) {
+    const top = window.scrollY + section.getBoundingClientRect().top;
+    window.scrollTo(0, Math.max(0, pinned() && section.hasAttribute('data-story') ? top + 1 : top - bar.offsetHeight - 12));
+    update();
+  }
+  async function jump(section) {
+    if (switching) return;
+    switching = true;
+    const fade = motion && main.animate ? main.animate({ opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'forwards' }) : null;
+    if (fade) await faded(fade);
+    land(section);
+    if (fade) { fade.cancel(); main.animate({ opacity: [0, 1] }, { duration: 280, easing: 'ease-out' }); }
+    switching = false;
+  }
+  for (const link of links) link.a.addEventListener('click', (event) => {
+    event.preventDefault();
+    history.replaceState(null, '', link.a.getAttribute('href'));
+    jump(link.section);
+  });
+  if (nextButton) nextButton.addEventListener('click', () => { if (nextLink) jump(nextLink.section); });
+  // Arriving from the home page with a section in the address.
+  const wanted = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+  if (wanted && wanted.matches('main > section')) land(wanted);
+
   for (const box of boxes) {
     box.checked = motion;
     box.addEventListener('change', () => setMotion(box.checked));
@@ -306,6 +345,7 @@
   };
   // Standing still: the first question with its answer, as the page is written.
   function askRest() {
+    if (!voice) return;
     stop();
     chosen = false;
     claim = -1;
@@ -317,7 +357,7 @@
     voice.classList.add('answered');
   }
   // On a narrow screen nothing is pinned, so the first question plays once when the demo is on screen.
-  if ('IntersectionObserver' in window) {
+  if (voice && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible && motion && !pinned() && !played) { played = true; play(0); }

@@ -1,6 +1,6 @@
 # Framework Education: the public site
 
-One page that explains what Framework Education is and why it exists. The app itself lives in the `Prototype-V1` repository; this repository is only the public page.
+Two pages: a short home page, and a longer one that walks through how Framework Education works. The app itself lives in the `Prototype-V1` repository; this repository is only the public page.
 
 ## Looking at it on your own computer
 
@@ -16,7 +16,8 @@ Then open http://localhost:4174 in a browser.
 
 | File | What it is |
 |---|---|
-| `index.html` | All of the words and the structure of the page. Edit text here. |
+| `index.html` | The home page: the headline, each part in a sentence, the mission and contact. Edit text here. |
+| `how-it-works.html` | The long scrolling page, one section per part, with the list of sections down the left side. Edit text here. |
 | `css/site.css` | Colours for light and dark mode, the type scale, the grid, and how each element looks. |
 | `js/site.js` | The pinned sections that change in place, elements scaled to the window, the Animation and light/dark switches, the voice demo. |
 | `js/tutor.js` | The working tutor. It carries over the prototype's built-in hint rules (`src/lib/tutor/stub.ts`); keep the two in step. |
