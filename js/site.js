@@ -99,6 +99,16 @@
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
     for (const link of links) link.a.classList.toggle('here', link === here);
     if (rail) {
+      // Each name grows as its part of the page comes up, and shrinks as the next one takes over.
+      // "pos" counts groups: 2.5 is halfway through the third.
+      const mark = window.innerHeight * 0.4, own = here ? links.indexOf(here) : -1;
+      let pos = -0.5;
+      if (own >= 0) {
+        const start = here.section.getBoundingClientRect().top, after = links[own + 1];
+        const end = after ? after.section.getBoundingClientRect().top : start + here.section.offsetHeight;
+        pos = own + clamp((mark - start) / Math.max(1, end - start));
+      }
+      links.forEach((link, n) => link.a.style.setProperty('--near', Math.max(0, 1 - Math.abs(pos - (n + 0.5)) * 1.2).toFixed(3)));
       // Before the first section, Next goes to it.
       nextLink = links[here ? links.indexOf(here) + 1 : 0] || null;
       nextButton.hidden = !nextLink;
