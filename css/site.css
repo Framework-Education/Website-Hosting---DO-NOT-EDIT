@@ -440,15 +440,15 @@ html:not(.js) [data-until] { display: none; }
 .voice .asks button { padding: 6px 11px; border: 1px solid var(--p-line); border-radius: 99px; background: var(--p-card); font-size: 12.5px; line-height: 1.2; color: var(--p-muted); }
 .voice .asks button:hover { color: var(--p-ink); border-color: var(--p-line-strong); }
 .voice .asks button[aria-pressed="true"] { border-color: var(--p-accent); background: var(--p-accent-soft); color: var(--p-accent); font-weight: 600; }
-/* Dark mode: the voice panel is near-black and quiet, with one gold accent, so the answer is what stands out. */
-html[data-theme="dark"] .voice { background: #0b0915; border-color: #262036; }
-html[data-theme="dark"] .voice .mic { background: #1a1628; border: 1px solid #3a3352; color: #e9c46a; }
+/* Dark mode: the voice panel is a deep, quiet purple with one gold accent, so the answer is what stands out. */
+html[data-theme="dark"] .voice { background: #1a1133; border-color: #2f2454; }
+html[data-theme="dark"] .voice .mic { background: #261a4a; border: 1px solid #45387a; color: #e9c46a; }
 html[data-theme="dark"] .voice .mic span { border-color: #e9c46a; }
-html[data-theme="dark"] .voice .wave i { background: #8c86a3; opacity: .55; }
-html[data-theme="dark"] .voice .answer { background: #120f1f; border-color: #262036; }
-html[data-theme="dark"] .voice .rows li { border-top-color: #221d33; }
-html[data-theme="dark"] .voice .asks button { background: transparent; border-color: #2c2640; color: #9d97b3; }
-html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #1a1628; border-color: #e9c46a; color: #f1edfa; }
+html[data-theme="dark"] .voice .wave i { background: #9a8fc4; opacity: .55; }
+html[data-theme="dark"] .voice .answer { background: #21173f; border-color: #33285c; }
+html[data-theme="dark"] .voice .rows li { border-top-color: #2f2454; }
+html[data-theme="dark"] .voice .asks button { background: transparent; border-color: #3a2f63; color: #ada4c8; }
+html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #261a4a; border-color: #e9c46a; color: #f1edfa; }
 .motion .voice.listening .mic span { animation: ring 1.8s ease-out infinite; }
 .motion .voice.listening .mic span + span { animation-delay: .9s; }
 .motion .voice.listening .wave i { animation: wave .9s ease-in-out infinite alternate; }
