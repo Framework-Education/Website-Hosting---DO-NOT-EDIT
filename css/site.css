@@ -190,9 +190,9 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
    the reader knows how much is left, and the globe behind the page is turned right down. */
 .motion .story .step::before { content: attr(data-count); display: block; margin-bottom: 14px; font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .04em; color: var(--gold); }
 .tour #globe.ready { opacity: .28; }
-/* The line under each question appears word by word at reading pace (70ms a word, as in site.js). */
+/* The line under each question appears word by word, quickly, as its claim arrives. */
 .motion .story .step p .w { opacity: .12; transition: opacity .25s ease; }
-.motion .story .step.on p .w { opacity: 1; transition: opacity .35s ease calc(.35s + var(--i) * 70ms); }
+.motion .story .step.on p .w { opacity: 1; transition: opacity .3s ease calc(.15s + var(--i) * 30ms); }
 .pitch-after { margin-top: 18px; color: var(--muted); }
 @media (min-width: 1101px) {
   .story > .grid > .claim { grid-column: 1 / span 5; padding-right: clamp(8px, 2vw, 32px); }
@@ -224,7 +224,7 @@ html:not(.js) [data-until] { display: none; }
   .section:not(.story) > .grid > .evidence { align-self: start; }
   /* .hold: once the whole section is on screen it freezes for a moment, then lets go. The empty
      ::after is the length of the freeze; site.js sets --hold-top so the section stops where it fits. */
-  .motion .section.hold::after { content: ""; display: block; height: 75vh; }
+  .motion .section.hold::after { content: ""; display: block; height: 50vh; }
   .motion .section.hold > .grid { position: sticky; top: var(--hold-top, 68px); }
 }
 
