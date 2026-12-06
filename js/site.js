@@ -96,6 +96,28 @@
     history.replaceState(null, '', location.pathname + location.search);
   });
   document.body.append(toTop);
+
+  // Anything that scrolls inside an element (the tutor's conversation) hides its scrollbar and gets
+  // the same thin yellow bar instead, filling as it scrolls. Hidden while there is nothing to scroll.
+  for (const box of $$('.p-talk')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'scroller';
+    box.before(wrap);
+    const ybar = document.createElement('span');
+    ybar.className = 'ybar';
+    ybar.setAttribute('aria-hidden', 'true');
+    ybar.innerHTML = '<i></i>';
+    wrap.append(box, ybar);
+    const draw = () => {
+      const room = box.scrollHeight - box.clientHeight;
+      ybar.hidden = room < 2;
+      ybar.style.setProperty('--p', room < 2 ? 0 : (box.scrollTop / room).toFixed(3));
+    };
+    box.addEventListener('scroll', draw, { passive: true });
+    new MutationObserver(() => requestAnimationFrame(draw)).observe(box, { childList: true, subtree: true });
+    window.addEventListener('resize', draw);
+    draw();
+  }
   const atFoot = () => !!foot && foot.getBoundingClientRect().top < window.innerHeight - 4;
 
   // ── How it works: the arrow down, and the progress line ──
