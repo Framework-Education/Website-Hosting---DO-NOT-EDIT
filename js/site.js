@@ -73,7 +73,16 @@
   // ── The last screen: the contact page and the footer together ──
   // The footer is measured into --foot, and the contact page fills what is left of the window.
   const foot = document.querySelector('.foot');
-  const measureFoot = () => { if (foot) root.style.setProperty('--foot', `${foot.offsetHeight}px`); };
+  // A held section stops centred below the header, or, if it is taller than that, with its foot
+  // just above the bottom of the window.
+  const holds = $$('.section.hold > .grid');
+  const measureFoot = () => {
+    if (foot) root.style.setProperty('--foot', `${foot.offsetHeight}px`);
+    for (const g of holds) {
+      const h = g.offsetHeight, room = window.innerHeight - 68;
+      g.style.setProperty('--hold-top', `${Math.round(h <= room ? 68 + (room - h) / 2 : window.innerHeight - h - 24)}px`);
+    }
+  };
   measureFoot();
   // Once the footer comes into view the header slides away, and a button takes the visitor
   // back to the top, where the header comes back.
@@ -81,7 +90,7 @@
   toTop.type = 'button';
   toTop.className = 'to-top';
   toTop.hidden = true;
-  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to top';
+  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll up';
   toTop.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: motion ? 'smooth' : 'instant' });
     history.replaceState(null, '', location.pathname + location.search);
@@ -145,6 +154,7 @@
     bar.classList.toggle('scrolled', window.scrollY > 8);
     const end = atFoot();
     toTop.hidden = !end;
+    if (rail) rail.classList.toggle('away', end);
     let here = null;
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
     for (const link of links) link.a.classList.toggle('here', link === here);

@@ -1,7 +1,7 @@
 /* Framework Education — frameworked.tech
    - Two looks: light (paper) and dark (the first site's purple). Colours are the
      variables below; html[data-theme="dark"] swaps them. The product panels are the
-     app as it looks in use, so they stay light in both.
+     app as it looks in use, and follow the theme too.
    - One 12-column grid that uses nearly the full window. Each section puts its claim
      on the left and its element on the right.
    - Sizes follow the window: the type scale is in rem, the root size grows with the
@@ -34,6 +34,10 @@ html[data-theme="dark"] {
   --page: #120b24; --surface: #1b1233; --hairline: #33285a; --control: #7a6aa8;
   --text: #f4f0fc; --muted: #b9b0d4; --brand: #f4f0fc; --on-brand: #120b24; --gold: #d9b35a;
   --shadow: 0 30px 70px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
+  /* The app's own panels go dark too. The windows that stand for other, older software stay light. */
+  --p-paper: #140d28; --p-card: #1d1538; --p-ink: #f1edfa; --p-muted: #ada4c8; --p-line: #33295a; --p-line-strong: #6e6299;
+  --p-accent: #8266d4; --p-accent-soft: #2c2252; --p-info: #8fb3f0; --p-info-soft: #1c2647;
+  --p-warn: #e8b45e; --p-warn-soft: #3a2a14; --p-ok: #7fcf9a; --p-ok-soft: #173326; --p-rail: #0d0820;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -118,12 +122,12 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
 .next { align-self: flex-start; margin-bottom: 24px; height: 2.25rem; padding: 0 0.9rem; border: 1px solid var(--control); border-radius: 10px; background: var(--page); color: var(--text); font: 600 var(--t-meta)/1 var(--sans); white-space: nowrap; cursor: pointer; }
 .next:hover { border-color: var(--text); }
 .next[hidden] { display: none; }
-/* The names are not shown: the yellow bar along the bottom says how far through you are. They stay in
-   the page (hidden) because site.js reads them to know where Next goes. */
-.rail-list { display: none; }
-.rail .next { margin-top: auto; }
+/* At the footer the names fade out (site.js adds .away) and the arrow up takes their place. */
+.rail.away .rail-list { visibility: hidden; }
+@media (min-width: 1101px) { .tour main, .tour .foot { padding-left: 180px; } }
 @media (max-width: 1100px) {
   .rail { left: auto; right: var(--gutter); top: auto; bottom: 18px; width: auto; }
+  .rail-list { display: none; }
   .next { margin: 0; box-shadow: var(--shadow); }
 }
 
@@ -201,6 +205,10 @@ html:not(.js) [data-until] { display: none; }
 @media (min-width: 901px) {
   .section:not(.story) > .grid > .claim { align-self: start; position: sticky; top: calc(68px + 14vh); }
   .section:not(.story) > .grid > .evidence { align-self: start; }
+  /* .hold: once the whole section is on screen it freezes for a moment, then lets go. The empty
+     ::after is the length of the freeze; site.js sets --hold-top so the section stops where it fits. */
+  .motion .section.hold::after { content: ""; display: block; height: 45vh; }
+  .motion .section.hold > .grid { position: sticky; top: var(--hold-top, 68px); }
 }
 
 /* With animation off the claims are a list. The element stays beside them while they scroll past. */
@@ -278,7 +286,7 @@ html:not(.js) [data-until] { display: none; }
 .chart .area { fill: rgba(130, 102, 212, .14); }
 .chart .target { fill: none; stroke: #c9a24b; stroke-width: 1.2; stroke-dasharray: 4 4; }
 .chart .line { fill: none; stroke: var(--p-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.chart .dots circle { fill: #fff; stroke: var(--p-accent); stroke-width: 2; }
+.chart .dots circle { fill: var(--p-card); stroke: var(--p-accent); stroke-width: 2; }
 .app .rows li { padding: 5px 0; }
 .app .rows em { font-size: 10px; padding: 1px 6px; }
 
@@ -330,7 +338,7 @@ html:not(.js) [data-until] { display: none; }
 .r-block.behind svg { width: 100%; height: 128px; }
 .r-block.behind path.a { fill: none; stroke: var(--p-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; /* drawn by the scroll: --at is how many claims in the visitor is */ stroke-dashoffset: clamp(0, calc((3.7 - var(--at, 9)) * 2.4), 1); transition: stroke-dashoffset .2s linear; }
 .r-block.behind path.avg { fill: none; stroke: var(--p-line-strong); stroke-width: 1.5; stroke-dasharray: .018 .018; }
-.r-block.behind .dots circle { fill: var(--p-warn); stroke: #fff; stroke-width: 1.5; }
+.r-block.behind .dots circle { fill: var(--p-warn); stroke: var(--p-card); stroke-width: 1.5; }
 .r-block.behind b { color: var(--p-warn); }
 /* Before its step a tile is out of sight, a little to the side of where it will sit. */
 .r-block { transition: opacity .5s ease .2s, transform .9s var(--ease) .05s; }
@@ -582,13 +590,17 @@ html:not(.js) [data-until] { display: none; }
 .foot-links a { color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
 .foot-links a:hover { color: var(--text); text-decoration: underline; }
 
-/* ── At the footer: the header slides away and a button goes back to the top ─────── */
-.bar { transition: border-color .2s, box-shadow .2s, transform .35s var(--ease); }
-.to-top { position: fixed; z-index: 46; left: 50%; bottom: 22px; translate: -50% 0; display: inline-flex; align-items: center; gap: 6px; height: 2.5rem; padding: 0 1rem 0 0.75rem; border: 1px solid var(--control); border-radius: 999px; background: var(--page); color: var(--text); font: 600 var(--t-meta)/1 var(--sans); box-shadow: var(--shadow); cursor: pointer; animation: rise .3s var(--ease); }
+/* ── At the footer: an arrow up, drawn like the arrow down on How it works ─────── */
+/* On How it works it sits where the section names were; on the other pages, bottom right. */
+.to-top { position: fixed; z-index: 46; right: var(--gutter); bottom: 22px; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 var(--t-meta)/1.3 var(--sans); cursor: pointer; animation: rise .3s var(--ease); }
+.tour .to-top { right: auto; left: var(--gutter); bottom: auto; top: calc(50% + 34px); translate: 0 -50%; width: 156px; justify-items: start; }
 .to-top[hidden] { display: none; }
-.to-top svg { width: 18px; height: 18px; }
-.to-top:hover { border-color: var(--text); }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.to-top svg { width: 28px; height: 28px; padding: 6px; box-sizing: content-box; border: 1px solid var(--control); border-radius: 999px; color: var(--text); background: var(--page); }
+.to-top:hover { color: var(--text); } .to-top:hover svg { border-color: var(--text); }
+.motion .to-top svg { animation: cue-up 1.8s var(--ease) infinite; }
+@keyframes cue-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes rise { from { opacity: 0; } }
+@media (max-width: 1100px) { .tour .to-top { left: auto; right: var(--gutter); top: auto; bottom: 22px; translate: none; width: auto; justify-items: center; } }
 
 /* ── How it works: the arrow down, and the progress line ─────── */
 /* The arrow sits at the foot of the title screen and goes once the page starts to move. */
