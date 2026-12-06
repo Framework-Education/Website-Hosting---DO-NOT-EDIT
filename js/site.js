@@ -12,7 +12,8 @@
 // 2. Elements are drawn at a fixed width and scaled to the largest size that fits.
 // 3. Things marked .reveal fade up as they arrive, and the numbers count up once.
 //    Lists and rows lower down the page arrive one item at a time with the scroll.
-// 4. The header: which section you are in, the Animation switch, light and dark.
+// 4. The header: which section you are in, and light or dark. Whether the page moves at
+//    all is the device's own reduced-motion setting; there is no switch on the page.
 //    On the scrolling page the sections are listed down the left side in groups, with a Next button.
 //    A link to a section goes straight there instead of scrolling through everything between.
 // 5. Ask: while the section is pinned, the question is typed as you scroll and the
@@ -25,6 +26,12 @@
   const wide = window.matchMedia('(min-width: 901px)');
   const pinned = () => motion && wide.matches;
   const clamp = (v) => Math.min(1, Math.max(0, v));
+  // How a pinned section spends its scroll. The first claim holds for LEAD of it as the
+  // section arrives, the last for TAIL before it lets go; the claims share the rest.
+  // Without this the first claim is already changing as it pins and the last is cut off.
+  const LEAD = 0.06, TAIL = 0.1;
+  const atOf = (progress, steps) => clamp((progress - LEAD) / (1 - LEAD - TAIL)) * steps;
+  const progressOf = (at, steps) => LEAD + (at / steps) * (1 - LEAD - TAIL);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
   // ── 1. Stories ──
@@ -86,7 +93,7 @@
       const last = story.steps.length - 1;
       if (!pin) { show(story, story.steps.length, true); continue; }
       const box = story.el.getBoundingClientRect();
-      const at = clamp(-box.top / Math.max(1, box.height - window.innerHeight)) * story.steps.length;
+      const at = atOf(clamp(-box.top / Math.max(1, box.height - window.innerHeight)), story.steps.length);
       const state = Math.min(last, Math.floor(at));
       show(story, at, false);
       // For these two: the claim, how far through it, and how far the section has come up the window.
@@ -150,7 +157,12 @@
   }
 
   window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', () => { fit(); queue(); });
+  let sizing = false;
+  window.addEventListener('resize', () => {
+    if (sizing) return;
+    sizing = true;
+    requestAnimationFrame(() => { sizing = false; fit(); update(); });
+  });
   fit();
   update();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
@@ -174,7 +186,7 @@
       if (number && motion) count(number);
     }
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
-  // With animation on, anything still below the window waits to be scrolled to.
+  // With movement on, anything still below the window waits to be scrolled to.
   // Everything else is simply there.
   function arm(fresh) {
     for (const el of reveals) {
@@ -185,9 +197,10 @@
   }
   arm(true);
 
-  // ── 4. Header: the two switches ──
-  // The Animation switch changes the page where it stands. The visitor stays on the
-  // claim they were reading: pinned sections unpin into a list, or the other way round.
+  // ── 4. Header: light and dark ──
+  // Movement can still be turned off and on in place, keeping the visitor on the claim
+  // they were reading (pinned sections unpin into a list, or the other way round). No page
+  // offers that switch now: the device's reduced-motion setting decides.
   const sections = $$('main > section');
   function place() {
     let section = sections[0];
@@ -201,10 +214,10 @@
   }
   function goTo(mark) {
     const top = window.scrollY + mark.section.getBoundingClientRect().top;
-    if (!mark.story) return window.scrollTo(0, top + mark.into);
-    if (pinned()) return window.scrollTo(0, top + (mark.section.offsetHeight - window.innerHeight) * (mark.step + 0.5) / mark.story.steps.length);
+    if (!mark.story) return window.scrollTo({ top: top + mark.into, behavior: 'instant' });
+    if (pinned()) return window.scrollTo(0, top + (mark.section.offsetHeight - window.innerHeight) * progressOf(mark.step + 0.5, mark.story.steps.length));
     const step = mark.story.steps[mark.step];
-    window.scrollTo(0, Math.max(top - 68, window.scrollY + step.getBoundingClientRect().top - window.innerHeight * 0.28));
+    window.scrollTo({ top: Math.max(top - 68, window.scrollY + step.getBoundingClientRect().top - window.innerHeight * 0.28), behavior: 'instant' });
   }
   const main = document.getElementById('main');
   // Wait for a fade, but never for long: a window in the background may not run it at all.
@@ -237,11 +250,16 @@
   // Going to a section: a pinned one is entered at the point where it pins.
   function land(section) {
     const top = window.scrollY + section.getBoundingClientRect().top;
-    window.scrollTo(0, Math.max(0, pinned() && section.hasAttribute('data-story') ? top + 1 : top - bar.offsetHeight - 12));
+    window.scrollTo({ top: Math.max(0, pinned() && section.hasAttribute('data-story') ? top + 1 : top - bar.offsetHeight - 12), behavior: 'instant' });
     update();
   }
   async function jump(section) {
     if (switching) return;
+    if (!(pinned() && section.hasAttribute('data-story'))) {
+      const top = window.scrollY + section.getBoundingClientRect().top - bar.offsetHeight - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: motion ? 'smooth' : 'instant' });
+      return update();
+    }
     switching = true;
     const fade = motion && main.animate ? main.animate({ opacity: [1, 0] }, { duration: 130, easing: 'ease-in', fill: 'forwards' }) : null;
     if (fade) await faded(fade);

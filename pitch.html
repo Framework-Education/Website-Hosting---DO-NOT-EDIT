@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pitch · Framework Education</title>
+<meta name="description" content="Why Framework Education exists, what it does, what it costs to run, and what we are asking for. Written by the students who built it.">
+<meta name="theme-color" content="#120b24">
+<meta property="og:title" content="The pitch · Framework Education">
+<meta property="og:description" content="School software should adapt to the teacher. Here is the whole case, in two minutes.">
+<meta property="og:type" content="article">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>
+  // The same two choices as every other page, made before the page is drawn.
+  (function () {
+    var root = document.documentElement, motion = null, theme = null;
+    root.classList.add('js');
+    try { motion = localStorage.getItem('fw-motion'); theme = localStorage.getItem('fw-theme'); } catch (e) {}
+    var asksForLess = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (motion === 'on' || (motion !== 'off' && !asksForLess)) root.classList.add('motion');
+    root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+  })();
+</script>
+</head>
+<body class="is-reading">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24">
+    <rect width="7" height="24" fill="currentColor"/><rect x="9" width="15" height="7" fill="currentColor"/><rect x="9" y="9" width="10" height="7" style="fill: var(--logo-accent, #e2b84f)"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</svg>
+
+<canvas id="globe" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="grid">
+    <a class="wordmark" href="./" aria-label="Frameworked, Framework Education: home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg><span>Framework<i>ed</i></span></a>
+    <nav aria-label="Sections">
+      <a href="#asked">Why</a>
+      <a href="#rule">What we built</a>
+      <a href="#promises">The rules</a>
+      <a href="#cost">What it costs</a>
+      <a href="#road">Where it goes</a>
+      <a href="#asking">The ask</a>
+    </nav>
+    <div class="tools">
+      <a class="btn btn--quiet btn--small" href="how-it-works.html">See how it works</a>
+      <button class="icon" type="button" data-theme-switch><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="contact" href="#contact">Contact</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ───────── Title screen ───────── -->
+<section class="hero hero--screen hero--title" id="top">
+  <div class="grid">
+    <div class="hero-text">
+      <p class="eyebrow">Framework Education</p>
+      <h1>The pitch</h1>
+      <p class="lead">Testing, assignments, grades and tutoring in one app. Built by students in the Bellevue School District, for the teachers who taught them.</p>
+      <p class="actions">
+        <a class="btn" href="#asked">Read it</a>
+        <a class="btn btn--quiet" href="how-it-works.html">See how it works</a>
+      </p>
+      <p class="meta hero-hint">About two minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 1. Why ───────── -->
+<section class="pitch-sec" id="asked">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">01</p>
+      <h2>We asked first.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">Framework started with a survey of the teachers at our school. It did not start with an idea for an app.</p>
+      <p>What came back was not a list of features. It was the same few complaints. Too many separate tools, each with its own sign-in. A test that returns a score and nothing you can teach from. An assignment that takes far longer to set up than it should and is nearly identical to the last one. A curriculum that has to be rebuilt every time the district buys something new.</p>
+      <p>None of those are hard problems. They are just nobody's job to fix.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 2. The rule ───────── -->
+<section class="pitch-sec" id="rule">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">02</p>
+      <h2>School software should adapt to the teacher, and not the other way round.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">Everything in Framework comes from that one line.</p>
+      <p>Teachers upload or import the lessons they already have. Class settings hold the points, the category, the grading period and the late policy, so making an assignment is four fields. Grades kept in another system are pulled in and labelled rather than replaced.</p>
+      <p>We are not asking anyone to change how they teach. We are asking them to stop retyping.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 3. What a test should give back ───────── -->
+<section class="pitch-sec" id="test">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">03</p>
+      <h2>A score is a number, and a teacher cannot teach a number.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">Framework splits a test by topic and by question.</p>
+      <p>It shows the topic that pulled the score down, the questions the class missed, who has been sliding for weeks, and who to check in with today. Finding a student's level takes 10 or 15 questions, because the test stops once two levels in a row agree instead of running the same length for everybody.</p>
+      <p>The point is not the report. The point is that the next lesson can change.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 4. The rules we will not break ───────── -->
+<section class="pitch-sec" id="promises">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">04</p>
+      <h2>The rules we will not break.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">These are the first questions a district asks, so here are the answers before they are asked.</p>
+      <ul class="pitch-list">
+        <li><b>AI is off by default.</b> A teacher switches it on, for one assignment at a time.</li>
+        <li><b>The tutor never gives a final answer.</b> It gives hints and asks questions. A student still has to get there.</li>
+        <li><b>Ask reads the gradebook.</b> An answer about a class comes out of the school's own data, not out of a language model.</li>
+        <li><b>Student data is never sold</b> and never used for advertising.</li>
+        <li><b>Every student in a demo is made up.</b></li>
+      </ul>
+      <p>We would rather drop a feature than explain away one of these.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 5. What it costs to run ───────── -->
+<section class="pitch-sec" id="cost">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">05</p>
+      <h2>What it costs to run.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-figure"><b>Under $4</b><span>a month, for the whole service</span></p>
+      <p>Framework Education is a nonprofit, and it is built by students. The only running cost today is what the servers charge: the app, the sign-in, the staff tools and the data.</p>
+      <p>That is not a boast about engineering. It is the reason a school that cannot afford a per-student licence can still be a real customer.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 6. Where it goes ───────── -->
+<section class="pitch-sec" id="road">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">06</p>
+      <h2>A pitch is not a launch. The next step is a pilot.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <ol class="road">
+        <li><b>Now</b><span>The app and the staff tools are built and running.</span></li>
+        <li><b>Spring 2027</b><span>Two or three Bellevue classrooms, weekly check-ins, and a written account of what teachers used and what they ignored.</span></li>
+        <li><b>Fall 2027</b><span>Every school in the district, if the pilot earns it.</span></li>
+        <li><b>2028</b><span>The paperwork districts ask for: FERPA, COPPA, the national student data privacy agreement, an accessibility report. Then the rest of Washington.</span></li>
+        <li><b>2029</b><span>Any school in the country can sign up and be teaching with it inside a week.</span></li>
+      </ol>
+      <p>Each step has to be earned by the one before it. We would rather be in three classrooms that work than thirty that do not.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 7. The ask ───────── -->
+<section class="pitch-sec" id="asking">
+  <div class="grid">
+    <div class="pitch-head reveal">
+      <p class="pitch-num">07</p>
+      <h2>What we are asking for.</h2>
+    </div>
+    <div class="pitch-body reveal">
+      <p class="pitch-first">Three things, in this order.</p>
+      <ul class="pitch-list">
+        <li><b>A classroom.</b> One teacher, one class, one grading period.</li>
+        <li><b>A review.</b> Send the privacy and security questions early, not after a pilot.</li>
+        <li><b>Funding, eventually,</b> so that support does not depend on students' free periods.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Contact: the whole last screen ───────── -->
+<section class="closing" id="contact">
+  <div class="grid">
+    <div class="closing-text reveal">
+      <h2>Start with one class.</h2>
+      <p class="lead">Tell us what you teach and we will set it up with you. If you would rather send the privacy questions first, send those.</p>
+      <p><a class="mail" href="mailto:contact@frameworked.tech">contact@frameworked.tech</a></p>
+      <p class="actions">
+        <a class="btn" href="how-it-works.html">See how it works</a>
+        <a class="btn btn--quiet" href="./">Home</a>
+      </p>
+    </div>
+    <p class="closing-facts reveal">
+      <span>Built by students in the Bellevue School District</span>
+      <span>Framework Education is a nonprofit</span>
+      <span>AI is off until a teacher turns it on</span>
+      <span>Student data is never sold</span>
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="grid">
+    <div class="foot-brand">
+      <a class="wordmark" href="#top" aria-label="Frameworked, back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mark"/></svg><span>Framework<i>ed</i></span></a>
+      <p class="meta">Framework Education is a nonprofit. Testing, assignments, grades and tutoring in one app.</p>
+      <p class="foot-tools"><button class="icon" type="button" data-theme-switch><svg aria-hidden="true"><use href="#i-moon"/></svg></button></p>
+    </div>
+    <nav class="foot-links" aria-label="Product">
+      <strong>How it works</strong>
+      <a href="how-it-works.html#one-app">One app</a><a href="how-it-works.html#testing">Testing</a><a href="how-it-works.html#adaptive">Finding a level</a><a href="how-it-works.html#assignments">Assignments</a><a href="how-it-works.html#curriculum">Curriculum</a><a href="how-it-works.html#ask">Ask</a><a href="how-it-works.html#tutor-section">The tutor</a>
+    </nav>
+    <nav class="foot-links" aria-label="About">
+      <strong>About</strong>
+      <a href="./#mission">Our mission</a><a href="how-it-works.html#compare">How it compares</a><a href="how-it-works.html#rules">Privacy and security</a><a href="how-it-works.html#faq">FAQ</a><a href="mailto:contact@frameworked.tech">contact@frameworked.tech</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/globe.js" defer></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>

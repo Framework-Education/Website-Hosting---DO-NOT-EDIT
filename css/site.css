@@ -23,8 +23,8 @@
   --p-accent: #5a3e9e; --p-accent-soft: #eee9f8; --p-info: #1f4e9e; --p-info-soft: #e6eefb;
   --p-warn: #8a4b00; --p-warn-soft: #fbf1df; --p-ok: #1b6b3a; --p-ok-soft: #e8f3ec; --p-rail: #1d1433;
 
-  --t-meta: 0.875rem; --t-body: 1rem; --t-lead: 1.25rem;
-  --t-h2: clamp(1.9rem, 3.1vw, 3.3rem); --t-h1: clamp(2.6rem, 7.4vw, 8rem);
+  --t-meta: 0.875rem; --t-body: 1rem; --t-lead: 1.1875rem;
+  --t-h2: clamp(1.7rem, 2.4vw, 2.6rem); --t-h1: clamp(2.3rem, 5.2vw, 5.2rem);
   --gutter: clamp(16px, 2.6vw, 48px); --radius: 16px;
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -37,7 +37,13 @@ html[data-theme="dark"] {
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-padding-top: 80px; font-size: clamp(15px, 11.5px + 0.34vw, 20px); }
+/* Links to a part of the same page glide there. The few jumps that have to land exactly
+   (entering a pinned section) ask for 'instant' in js/site.js. */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* The root size grows a little with the window and stops early: past about 1500px a
+   wider screen is more room, not bigger text. A 27-inch monitor and a 13-inch laptop
+   should read the same distance away. */
+html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-padding-top: 80px; font-size: clamp(15px, 13.4px + 0.17vw, 17.5px); }
 body { margin: 0; background: var(--page); color: var(--text); font: 400 var(--t-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 h1, h2, h3, p, ol, ul, fieldset, legend { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
@@ -57,6 +63,8 @@ html:not(.motion) *, html:not(.motion) *::before, html:not(.motion) *::after { t
 
 #globe { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1s ease; }
 #globe.ready { opacity: 1; }
+/* The pitch is a page of words from top to bottom, so the globe stays well behind them. */
+body.is-reading #globe.ready { opacity: .3; }
 main, .foot { position: relative; z-index: 1; }
 
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); width: min(1680px, 100% - 2 * var(--gutter)); margin-inline: auto; }
@@ -65,7 +73,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02e
 h1 { font-size: var(--t-h1); line-height: 1; letter-spacing: -0.03em; }
 h2 { font-size: var(--t-h2); line-height: 1.08; }
 h3 { font-size: var(--t-lead); line-height: 1.25; letter-spacing: -0.01em; }
-.lead { font-size: clamp(1.1rem, 1.45vw, 1.45rem); line-height: 1.5; color: var(--muted); }
+.lead { font-size: clamp(1.02rem, 1.05vw, 1.22rem); line-height: 1.5; color: var(--muted); }
 .meta { font-size: var(--t-meta); line-height: 1.5; color: var(--muted); }
 
 /* ── Header ──────────────────────────────────────── */
@@ -117,18 +125,29 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
   .next { margin: 0; box-shadow: var(--shadow); }
 }
 
+@media (max-width: 760px) { .bar .btn--small { display: none; } }
 @media (max-width: 560px) { .bar .switch-box { display: none; } }
 
 /* ── Buttons and links ───────────────────────────── */
 .btn { display: inline-flex; align-items: center; height: 3rem; padding: 0 1.5rem; border-radius: 12px; background: var(--brand); color: var(--on-brand); font: 600 1rem/1 var(--sans); text-decoration: none; white-space: nowrap; }
 .btn:hover { filter: brightness(1.12); }
+.btn--quiet { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--control); }
+.btn--quiet:hover { filter: none; box-shadow: inset 0 0 0 1px var(--text); }
+.btn--small { height: 2.25rem; padding: 0 1rem; font-size: 0.9375rem; border-radius: 9px; }
 .link { font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin-top: clamp(20px, 3.2vh, 36px); }
 
 /* ── Hero ────────────────────────────────────────── */
+/* The home page opens on exactly one screen: the headline and its two buttons in the
+   middle, the four numbers resting along the bottom. Nothing is cut off and nothing
+   else shows, so the first thing a visitor sees is a whole page. */
 .hero { padding-block: clamp(32px, 6vh, 80px) clamp(40px, 8vh, 96px); text-align: center; }
-/* On the home page the globe rises behind the numbers, so they sit straight on top of it. */
-.hero + .numbers { padding-bottom: 42vh; }
+.hero--screen::before, .closing::before { content: ""; position: absolute; inset: -8% -6%; z-index: -1; pointer-events: none;
+  background: radial-gradient(72% 56% at 50% 44%, var(--page) 0 32%, color-mix(in srgb, var(--page) 62%, transparent) 68%, transparent 100%); }
+.hero--screen { position: relative; display: grid; align-content: center; min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); padding-block: clamp(24px, 4vh, 56px) 0; }
+.hero--screen > .grid { row-gap: clamp(28px, 6vh, 72px); }
+.hero--screen .numbers { grid-column: 1 / -1; padding-block: 0; }
+.hero--screen .numbers .grid { width: 100%; }
 .hero-text { grid-column: 1 / -1; }
 .hero h1 { max-width: 11em; margin-inline: auto; }
 .hero .lead { max-width: 44em; margin: clamp(18px, 3vh, 34px) auto 0; }
@@ -494,13 +513,52 @@ html:not(.js) [data-until] { display: none; }
 .faq details[open] summary::after { content: "–"; }
 .faq details p { padding: 0 40px 20px 0; color: var(--muted); }
 
+/* ── Title screens and the pitch ─────────────────── */
+/* The pitch is read, not watched: the same grid as every other section, a number and
+   the claim on the left, the case on the right, and a hairline between one and the
+   next. Nothing moves except a short fade as each part arrives. */
+.eyebrow { font-size: var(--t-meta); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.hero--title .eyebrow { margin-bottom: clamp(12px, 2vh, 20px); }
+.hero--title h1 { max-width: 14em; }
+.hero-hint { margin-top: clamp(16px, 2.4vh, 26px); }
+
+.pitch-sec { padding-block: clamp(44px, 7vh, 88px); border-top: 1px solid var(--hairline); }
+.pitch-sec .grid { row-gap: clamp(18px, 3vh, 32px); }
+.pitch-head { grid-column: 1 / span 5; align-self: start; }
+.pitch-body { grid-column: 7 / -1; max-width: 46em; display: grid; gap: clamp(12px, 1.6vh, 20px); }
+@media (min-width: 1101px) { .pitch-head { position: sticky; top: 100px; } }
+.pitch-num { font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .14em; color: var(--gold); margin-bottom: clamp(10px, 1.6vh, 18px); font-variant-numeric: tabular-nums; }
+.pitch-body p { color: var(--muted); }
+.pitch-first { font-size: var(--t-lead); line-height: 1.45; color: var(--text) !important; }
+.pitch-list { display: grid; gap: clamp(10px, 1.4vh, 16px); }
+.pitch-list li { padding-left: 18px; border-left: 2px solid var(--hairline); color: var(--muted); }
+.pitch-list li b { font-weight: 600; color: var(--text); }
+.pitch-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.pitch-figure b { font: 400 var(--t-h1)/1 var(--serif); letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
+.pitch-figure span { font-size: var(--t-lead); color: var(--muted); }
+.road { display: grid; gap: 0; }
+.road li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 4px 20px; padding: clamp(12px, 1.8vh, 18px) 0; border-top: 1px solid var(--hairline); }
+.road li:first-child { border-top: 0; padding-top: 0; }
+.road b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.road span { color: var(--muted); }
+@media (max-width: 1100px) {
+  .pitch-head, .pitch-body { grid-column: 1 / -1; }
+  .pitch-body { max-width: none; }
+}
+@media (max-width: 560px) { .road li { grid-template-columns: minmax(0, 1fr); } }
+
 /* ── Closing and footer ──────────────────────────── */
-.closing { position: relative; z-index: 1; padding-block: clamp(56px, 10vh, 120px) 40vh; text-align: center; }
+/* The page ends on a whole screen of its own: the invitation, the address, and who we
+   are. The footer begins underneath it, so the bottom of the page is the contact page
+   and not a row of links. */
+.closing { position: relative; z-index: 1; display: grid; align-content: start; min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); padding-block: clamp(40px, 7vh, 84px) 0; text-align: center; }
 .closing-text { grid-column: 1 / -1; }
 .closing h2 { font-size: var(--t-h1); line-height: 1; letter-spacing: -0.03em; }
 .closing .lead { max-width: 34em; margin: clamp(14px, 2.4vh, 26px) auto 0; }
-.mail { display: inline-block; margin-top: clamp(20px, 3.4vh, 40px); font: 400 clamp(1.6rem, 4.4vw, 4.5rem)/1.1 var(--serif); letter-spacing: -0.025em; color: var(--text); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: .16em; overflow-wrap: anywhere; }
+.mail { display: inline-block; margin-top: clamp(18px, 3vh, 34px); font: 400 clamp(1.45rem, 3.4vw, 3.2rem)/1.1 var(--serif); letter-spacing: -0.025em; color: var(--text); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: .16em; overflow-wrap: anywhere; }
 .mail:hover { color: var(--gold); }
+.closing .actions { justify-content: center; }
+.closing-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(18px, 2.4vw, 40px); margin-top: clamp(24px, 4vh, 44px); padding-top: clamp(20px, 3vh, 32px); border-top: 1px solid var(--hairline); font-size: var(--t-meta); color: var(--muted); }
 .foot { background: var(--surface); border-top: 1px solid var(--hairline); padding-block: 36px 44px; }
 .foot .grid { row-gap: 28px; align-items: start; }
 .foot-brand { grid-column: 1 / span 5; display: grid; gap: 14px; justify-items: start; }
@@ -530,6 +588,8 @@ html:not(.js) [data-until] { display: none; }
   .p-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rules, .standards ul { grid-template-columns: minmax(0, 1fr); }
   .compare { font-size: var(--t-meta); } .compare th, .compare td { padding: 10px; }
-  .closing { padding-bottom: 38vh; }
+  .hero--screen { min-height: 0; padding-block: clamp(32px, 6vh, 64px) 0; }
+  .closing { padding-block: clamp(40px, 7vh, 72px) 0; }
+  .hero--screen::before, .closing::before { inset: -6% -20%; background: radial-gradient(85% 62% at 50% 46%, var(--page) 0 56%, color-mix(in srgb, var(--page) 78%, transparent) 82%, transparent 100%); }
   .foot-brand { grid-column: 1 / -1; } .foot-links, .foot-links:first-of-type { grid-column: span 6; }
 }
