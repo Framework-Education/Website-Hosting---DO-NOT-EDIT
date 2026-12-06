@@ -85,9 +85,64 @@
   const nextButton = document.querySelector('[data-next]');
   let nextLink = null;
 
+  // ── The last screen: the contact page and the footer together ──
+  // The footer is measured into --foot, and the contact page fills what is left of the window.
+  const foot = document.querySelector('.foot');
+  const measureFoot = () => { if (foot) root.style.setProperty('--foot', `${foot.offsetHeight}px`); };
+  measureFoot();
+
+  // ── How it works: the arrow down, and the progress line ──
+  // The line is not even. Each section moves it at its own pace per pixel scrolled: the long
+  // pinned stories quickly, the title screen normally, and the plain sections at the end slowly,
+  // so the end of the page takes up only a short stretch of the line.
+  const cue = document.querySelector('[data-cue]');
+  const progress = document.querySelector('[data-progress]');
+  const PACE = { story: 1.3, title: 1, plain: 0.6 };
+  let spans = [], total = 1, ticks = [];
+  function measureProgress() {
+    if (!progress) return;
+    const max = Math.max(1, root.scrollHeight - window.innerHeight);
+    const secs = $$('main > section');
+    const starts = secs.map((s, n) => (n === 0 ? 0 : Math.min(max, window.scrollY + s.getBoundingClientRect().top)));
+    let sum = 0;
+    spans = secs.map((s, n) => {
+      const start = starts[n], end = n + 1 < secs.length ? starts[n + 1] : max;
+      const pace = s.hasAttribute('data-story') ? PACE.story : n === 0 ? PACE.title : PACE.plain;
+      const span = { el: s, start, end, from: sum, weight: Math.max(0, end - start) * pace };
+      sum += span.weight;
+      return span;
+    });
+    total = Math.max(1, sum);
+    // A dot on the line where each part listed on the left begins.
+    for (const tick of ticks) tick.dot.remove();
+    ticks = links.filter((link) => link.a.closest('.rail')).map((link) => {
+      const span = spans.find((s) => s.el === link.section);
+      const at = span ? span.from / total : 0;
+      const dot = document.createElement('b');
+      dot.style.setProperty('--at', at.toFixed(4));
+      progress.append(dot);
+      return { dot, at };
+    });
+  }
+  function drawProgress() {
+    if (!progress || !spans.length) return;
+    const y = window.scrollY;
+    let p = 1;
+    for (const span of spans) {
+      if (y < span.end || span === spans[spans.length - 1]) {
+        p = (span.from + clamp((y - span.start) / Math.max(1, span.end - span.start)) * span.weight) / total;
+        break;
+      }
+    }
+    progress.style.setProperty('--p', p.toFixed(4));
+    for (const tick of ticks) tick.dot.classList.toggle('past', p >= tick.at - 0.001);
+  }
+
   let queued = false;
   function update() {
     queued = false;
+    drawProgress();
+    if (cue) cue.classList.toggle('gone', window.scrollY > 40);
     const pin = pinned();
     for (const story of stories) {
       const last = story.steps.length - 1;
@@ -161,11 +216,12 @@
   window.addEventListener('resize', () => {
     if (sizing) return;
     sizing = true;
-    requestAnimationFrame(() => { sizing = false; fit(); update(); });
+    requestAnimationFrame(() => { sizing = false; fit(); measureFoot(); measureProgress(); update(); });
   });
   fit();
+  measureProgress();
   update();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); measureFoot(); measureProgress(); update(); });
 
   // ── 3. Reveal and count ──
   function count(el) {
@@ -273,6 +329,12 @@
     jump(link.section);
   });
   if (nextButton) nextButton.addEventListener('click', () => { if (nextLink) jump(nextLink.section); });
+  if (cue) cue.addEventListener('click', (event) => {
+    const target = document.getElementById(cue.getAttribute('href').slice(1));
+    if (!target) return;
+    event.preventDefault();
+    jump(target);
+  });
   // Arriving from the home page with a section in the address.
   const wanted = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
   if (wanted && wanted.matches('main > section')) land(wanted);

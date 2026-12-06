@@ -552,10 +552,9 @@ html:not(.js) [data-until] { display: none; }
 @media (max-width: 560px) { .road li { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Closing and footer ──────────────────────────── */
-/* The page ends on a whole screen of its own: the invitation, the address, and who we
-   are. The footer begins underneath it, so the bottom of the page is the contact page
-   and not a row of links. */
-.closing { position: relative; z-index: 1; display: grid; align-content: start; min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); padding-block: clamp(40px, 7vh, 84px) 0; text-align: center; }
+/* The page ends on one screen: the contact page and the footer under it, both whole. The
+   contact part fills whatever the footer leaves; js/site.js measures the footer into --foot. */
+.closing { position: relative; z-index: 1; display: grid; align-content: center; min-height: calc(100vh - 68px - var(--foot, 0px)); min-height: calc(100svh - 68px - var(--foot, 0px)); padding-block: clamp(28px, 5vh, 64px); text-align: center; }
 .closing-text { grid-column: 1 / -1; }
 .closing h2 { font-size: var(--t-h1); line-height: 1; letter-spacing: -0.03em; }
 .closing .lead { max-width: 34em; margin: clamp(14px, 2.4vh, 26px) auto 0; }
@@ -563,15 +562,31 @@ html:not(.js) [data-until] { display: none; }
 .mail:hover { color: var(--gold); }
 .closing .actions { justify-content: center; }
 .closing-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(18px, 2.4vw, 40px); margin-top: clamp(24px, 4vh, 44px); padding-top: clamp(20px, 3vh, 32px); border-top: 1px solid var(--hairline); font-size: var(--t-meta); color: var(--muted); }
-.foot { background: var(--surface); border-top: 1px solid var(--hairline); padding-block: 36px 44px; }
-.foot .grid { row-gap: 28px; align-items: start; }
-.foot-brand { grid-column: 1 / span 5; display: grid; gap: 14px; justify-items: start; }
+/* The footer is kept short (each list in two columns) so it fits under the contact page on one screen. */
+.foot { background: var(--surface); border-top: 1px solid var(--hairline); padding-block: 28px 32px; }
+.foot .grid { row-gap: 24px; align-items: start; }
+.foot-brand { grid-column: 1 / span 4; display: grid; gap: 12px; justify-items: start; }
 .foot-brand .meta { max-width: 30em; }
-.foot-links { grid-column: span 3; display: grid; gap: 10px; justify-items: start; font-size: var(--t-meta); }
-.foot-links:first-of-type { grid-column: 7 / span 3; }
-.foot-links strong { font-weight: 600; margin-bottom: 4px; }
+.foot-links { grid-column: 9 / span 4; display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 28px; justify-items: start; align-content: start; font-size: var(--t-meta); }
+.foot-links:first-of-type { grid-column: 5 / span 4; }
+.foot-links strong { grid-column: 1 / -1; font-weight: 600; margin-bottom: 2px; }
 .foot-links a { color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
 .foot-links a:hover { color: var(--text); text-decoration: underline; }
+
+/* ── How it works: the arrow down, and the progress line ─────── */
+/* The arrow sits at the foot of the title screen and goes once the page starts to move. */
+.scroll-cue { position: absolute; left: 50%; bottom: clamp(16px, 4vh, 40px); translate: -50% 0; display: grid; justify-items: center; gap: 6px; color: var(--muted); font-size: var(--t-meta); font-weight: 500; text-decoration: none; transition: opacity .3s ease; }
+.scroll-cue svg { width: 28px; height: 28px; padding: 6px; box-sizing: content-box; border: 1px solid var(--control); border-radius: 999px; color: var(--text); background: var(--page); }
+.scroll-cue:hover { color: var(--text); } .scroll-cue:hover svg { border-color: var(--text); }
+.motion .scroll-cue svg { animation: cue 1.8s var(--ease) infinite; }
+@keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+.scroll-cue.gone { opacity: 0; pointer-events: none; }
+/* The line down the right edge. It does not follow the page's length evenly: the long pinned
+   stories move it faster and the plain sections at the end move it slower (js/site.js). */
+.progress { position: fixed; z-index: 45; right: clamp(8px, 1.2vw, 20px); top: calc(68px + 16px); bottom: 16px; width: 3px; border-radius: 3px; background: var(--hairline); pointer-events: none; }
+.progress i { position: absolute; inset: 0; border-radius: inherit; background: var(--gold); transform-origin: top; transform: scaleY(var(--p, 0)); }
+.progress b { position: absolute; left: 50%; top: calc(var(--at) * 100%); width: 9px; height: 9px; translate: -50% -50%; border-radius: 50%; background: var(--page); border: 2px solid var(--hairline); }
+.progress b.past { border-color: var(--gold); background: var(--gold); }
 
 /* ── Narrow screens: everything stacked ──────────── */
 @media (max-width: 900px) {
@@ -593,7 +608,10 @@ html:not(.js) [data-until] { display: none; }
   .rules, .standards ul { grid-template-columns: minmax(0, 1fr); }
   .compare { font-size: var(--t-meta); } .compare th, .compare td { padding: 10px; }
   .hero--screen { min-height: 0; padding-block: clamp(32px, 6vh, 64px) 0; }
-  .closing { padding-block: clamp(40px, 7vh, 72px) 0; }
+  /* The title is not a whole screen here, and the next part already shows below it. */
+  .scroll-cue { display: none; }
+  .progress { right: 6px; bottom: 72px; width: 2px; }
+  .closing { padding-block: clamp(32px, 6vh, 64px); }
   .hero--screen::before, .closing::before { inset: -6% -20%; background: radial-gradient(85% 62% at 50% 46%, var(--page) 0 56%, color-mix(in srgb, var(--page) 78%, transparent) 82%, transparent 100%); }
-  .foot-brand { grid-column: 1 / -1; } .foot-links, .foot-links:first-of-type { grid-column: span 6; }
+  .foot-brand { grid-column: 1 / -1; } .foot-links, .foot-links:first-of-type { grid-column: span 6; grid-template-columns: minmax(0, 1fr); }
 }
