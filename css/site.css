@@ -186,9 +186,6 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
 .claim p + p { margin-top: 12px; }
 /* One idea per screen: the question is big and the line under it is short and easy to take in. */
 .story .claim h2 { font-size: clamp(1.9rem, 2.7vw, 3rem); line-height: 1.06; letter-spacing: -0.02em; }
-/* The words are what to read, so on How it works they get more room, a "2 of 5" above them so
-   the reader knows how much is left, and the globe behind the page is turned right down. */
-.motion .story .step::before { content: attr(data-count); display: block; margin-bottom: 14px; font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .04em; color: var(--gold); }
 .tour #globe.ready { opacity: .28; }
 .pitch-after { margin-top: 18px; color: var(--muted); }
 @media (min-width: 1101px) {
@@ -210,8 +207,8 @@ html:not(.js) [data-until] { display: none; }
   .motion .story { padding-block: 0; height: calc(var(--len) * 1vh); scroll-margin-top: -80px; }
   .motion .story > .grid { position: sticky; top: 0; height: 100vh; padding-top: 68px; }
   .motion .story .claim { display: grid; }
-  .motion .story .step { grid-area: 1 / 1; margin: 0; opacity: 0; transform: translateY(18px); transition: opacity .35s ease, transform .5s var(--ease); pointer-events: none; }
-  .motion .story .step.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .12s; }
+  .motion .story .step { grid-area: 1 / 1; margin: 0; opacity: 0; transform: translateY(14px); transition: opacity .16s ease, transform .16s ease; pointer-events: none; }
+  .motion .story .step.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity .32s ease .16s, transform .45s var(--ease) .16s; }
 }
 
 /* The sections after the stories: the text holds still on the left while the element scrolls
@@ -621,20 +618,7 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 
 /* ── At the footer: an arrow up, drawn like the arrow down on How it works ─────── */
 /* It sits at the top centre, just under the header. */
-.to-top { position: fixed; z-index: 46; left: 50%; top: calc(68px + 18px); translate: -50% 0; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 var(--t-meta)/1.3 var(--sans); cursor: pointer; animation: rise .3s var(--ease); }
-.to-top[hidden] { display: none; }
-.to-top svg { width: 28px; height: 28px; padding: 6px; box-sizing: content-box; border: 1px solid var(--control); border-radius: 999px; color: var(--text); background: var(--page); }
-.to-top:hover { color: var(--text); } .to-top:hover svg { border-color: var(--text); }
-/* How it works: back and forward one step, at the bottom right. */
-.arrows { position: fixed; z-index: 46; right: clamp(14px, 2vw, 28px); bottom: calc(5px + clamp(14px, 2.4vh, 28px)); display: flex; gap: 8px; }
-.arrows button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--control); border-radius: 999px; background: var(--page); color: var(--text); cursor: pointer; box-shadow: 0 2px 10px rgb(0 0 0 / .08); transition: border-color .2s ease, background .2s ease; }
-.arrows button:hover { border-color: #e9c46a; background: color-mix(in srgb, #e9c46a 18%, var(--page)); }
-.arrows button:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
-.arrows svg { width: 22px; height: 22px; }
-@media (max-width: 900px) { .arrows { display: none; } }
 @media (max-width: 900px) { .rules { grid-template-columns: minmax(0, 1fr); } }
-.motion .to-top svg { animation: cue-up 1.8s var(--ease) infinite; }
-@keyframes cue-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes rise { from { opacity: 0; } }
 
 /* ── How it works: the arrow down, and the progress line ─────── */
@@ -648,10 +632,6 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 /* The bar along the bottom of the window, filling from left to right. It does not follow the
    page's length evenly: the long pinned stories move it faster and the plain sections at the
    end move it slower (js/site.js). It replaces the browser's own scrollbar on this page. */
-html:has(.progress) { scrollbar-width: none; }
-html:has(.progress)::-webkit-scrollbar { display: none; }
-.progress { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; height: 5px; pointer-events: none; }
-.progress i { position: absolute; inset: 0; background: #e9c46a; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .45s ease; }
 
 /* ── Narrow screens: everything stacked ──────────── */
 @media (max-width: 900px) {

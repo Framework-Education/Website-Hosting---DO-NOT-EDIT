@@ -29,13 +29,12 @@
   // How a pinned section spends its scroll. The first claim holds for LEAD of it as the
   // section arrives, the last for TAIL before it lets go; the claims share the rest.
   // Without this the first claim is already changing as it pins and the last is cut off.
-  const LEAD = 0.06, TAIL = 0.1;
+  const LEAD = 0.04, TAIL = 0.08;
   const atOf = (progress, steps) => clamp((progress - LEAD) / (1 - LEAD - TAIL)) * steps;
   const progressOf = (at, steps) => LEAD + (at / steps) * (1 - LEAD - TAIL);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
-  // ── 1. Stories ── (each claim is labelled "2 of 5" in CSS from data-count)
-  $$('[data-story]').forEach((el) => { const steps = $$('.step', el); if (steps.length > 1) steps.forEach((s, k) => { s.dataset.count = `${k + 1} of ${steps.length}`; }); });
+  // ── 1. Stories ──
   // A whole number in data-until means "to the end of that claim".
   const stories = $$('[data-story]').map((el) => ({
     el, steps: $$('.step', el), state: -1, at: -1,
@@ -46,11 +45,8 @@
   }));
 
   // "at" counts claims: 2.5 is halfway through the third.
-  // textChanged: when the words on screen last changed, so they can be given time to be read.
-  let textChanged = -Infinity, centred = null;
   function show(story, at, all) {
     const n = story.steps.length, state = Math.min(n - 1, Math.floor(at));
-    if (!all && state !== story.text) { story.text = state; textChanged = performance.now(); }
     story.steps.forEach((step, k) => step.classList.toggle('on', all || k === state));
     if (at === story.at) return;
     story.at = at;
@@ -65,116 +61,7 @@
   let askScroll = () => {};
   const tutor = window.fwTutor || { scroll() {}, rest() {} };
 
-  // ── 1b. On How it works the words can't be scrolled past unread ──
-  // Inside a pinned section the scroll still drives everything continuously, a little slower than
-  // the rest of the page (SPEED), so the elements open up as you scroll. What is limited is the
-  // words: one scroll gesture (a trackpad swipe with all its momentum, a run of wheel clicks) can
-  // change them at most once, and never sooner than DWELL ms after they last changed. When it would,
-  // the page stops just short of the change, and the next gesture carries on from there. A gesture
-  // also has to move at least NUDGE px before it can change them, so a light touch never does.
-  const DWELL = 750, QUIET = 160, RAMP = 220, NUDGE = 60, SPEED = 0.8;
   let switching = false;
-  const stepping = () => pinned() && root.classList.contains('tour') && !switching;
-  const storyHere = () => stories.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= 1 && b.bottom >= window.innerHeight - 1; });
-  // A place in a pinned section, as a page offset: "at" claims in.
-  const yAt = (s, at) => Math.round(window.scrollY + s.el.getBoundingClientRect().top + (s.el.offsetHeight - window.innerHeight) * progressOf(at, s.steps.length));
-  // Where the words change. Going down: between claims, and where a section lets go after its last
-  // claim. Going up: between claims, and where it lets go before its first.
-  function edges(dir) {
-    const list = [];
-    for (const s of stories) {
-      const top = window.scrollY + s.el.getBoundingClientRect().top, end = top + s.el.offsetHeight - window.innerHeight;
-      for (let k = 1; k < s.steps.length; k++) list.push(yAt(s, k));
-      list.push(dir > 0 ? end : top);
-    }
-    return list.sort((a, b) => a - b);
-  }
-  // Scrolling to a place with our own easing (the arrows and keys): the browser's smooth scroll can
-  // stall or be cut short by the tail of a trackpad's momentum. Wheel input is held while it runs.
-  let gliding = 0, glideTo = 0;
-  function glide(to) {
-    to = glideTo = Math.max(0, Math.min(to, root.scrollHeight - window.innerHeight));
-    const from = window.scrollY, d = to - from;
-    if (!motion || Math.abs(d) < 2) { window.scrollTo({ top: to, behavior: 'instant' }); queue(); return; }
-    const id = ++gliding, dur = Math.min(1000, 450 + Math.abs(d) * 0.3), t0 = performance.now();
-    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-    const end = () => { if (gliding !== id) return; gliding = 0; window.scrollTo({ top: to, behavior: 'instant' }); queue(); };
-    (function frame(now) {
-      if (gliding !== id) return;
-      const t = clamp((now - t0) / dur);
-      window.scrollTo({ top: from + d * ease(t), behavior: 'instant' });
-      if (t < 1) requestAnimationFrame(frame); else end();
-    })(t0);
-    setTimeout(end, dur + 250);   // if frames stop (a window in the background), still arrive
-  }
-  // A gesture is one stream of wheel events: it ends after QUIET ms without one, when the direction
-  // flips, or when a fresh push lands on the momentum of the last one. Momentum only ever slows
-  // down, so once a gesture is under way (RAMP ms) any clear speed-up is a new push, even on top
-  // of speed built up by the pushes before it.
-  const g = { last: 0, start: 0, dir: 0, prev: 0, sum: 0, crossed: false };
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey) return;
-    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
-    if (!dy || Math.abs(dy) < Math.abs(e.deltaX)) return;
-    const now = performance.now(), abs = Math.abs(dy), dir = Math.sign(dy);
-    if (now - g.last > QUIET || dir !== g.dir || (now - g.start > RAMP && abs > g.prev * 1.25 + 4)) {
-      g.start = now; g.sum = 0; g.crossed = false;
-    }
-    g.last = now; g.prev = abs; g.dir = dir; g.sum += abs;
-    if (!stepping()) return;
-    if (gliding) { e.preventDefault(); return; }
-    const y = window.scrollY;
-    let to = y + dy * (storyHere() ? SPEED : 1);
-    for (const edge of edges(dir)) {
-      const crosses = dir > 0 ? y < edge && to >= edge : y > edge && to <= edge;
-      if (!crosses) continue;
-      if (!g.crossed && g.sum >= NUDGE && now - textChanged >= DWELL) { g.crossed = true; continue; }
-      to = edge - dir;   // stop just short; the next gesture goes on from here
-      break;
-    }
-    if (to === y + dy) return;   // nothing to change: let the page scroll by itself
-    e.preventDefault();
-    if (Math.round(to) !== Math.round(y)) { window.scrollTo({ top: to, behavior: 'instant' }); queue(); }
-  }, { passive: false });
-
-  // The arrows at the bottom right, and the arrow, page and space keys: each press goes to the next
-  // place to stop and read. In a pinned section that is near the end of the next claim, so the
-  // glide there plays its element on the way; elsewhere it is the start of the next section.
-  function stops() {
-    const list = [0], pin = pinned(), secs = $$('main > section');
-    for (const sec of secs) {
-      const story = stories.find((s) => s.el === sec);
-      if (story && pin) story.steps.forEach((_, k) => list.push(yAt(story, k + 0.85)));
-      else if (sec !== secs[0]) list.push(Math.round(window.scrollY + sec.getBoundingClientRect().top - bar.offsetHeight - 12));
-    }
-    const max = root.scrollHeight - window.innerHeight;
-    return [...new Set(list.map((v) => Math.max(0, Math.min(max, v))))].sort((a, b) => a - b);
-  }
-  function arrow(dir) {
-    if (switching) return;
-    // Pressed again while still on the way: go on from where the last press was going.
-    const y = gliding ? glideTo : window.scrollY, list = stops();
-    const to = dir > 0 ? list.find((v) => v > y + 4) : [...list].reverse().find((v) => v < y - 4);
-    if (to !== undefined) glide(to);
-  }
-  if (root.classList.contains('tour')) {
-    const arrows = document.createElement('div');
-    arrows.className = 'arrows';
-    const chevron = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    arrows.innerHTML = `<button type="button" data-dir="-1" aria-label="Back one step">${chevron('M6 15l6-6 6 6')}</button><button type="button" data-dir="1" aria-label="Forward one step">${chevron('M6 9l6 6 6-6')}</button>`;
-    arrows.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) arrow(+b.dataset.dir); });
-    document.body.append(arrows);
-    window.addEventListener('keydown', (e) => {
-      const el = e.target instanceof Element ? e.target : document.body;
-      if (!stepping() || e.altKey || e.ctrlKey || e.metaKey || el.closest('input, textarea, select, [contenteditable]')) return;
-      if (e.key === ' ' && el.closest('button, summary, a')) return;
-      const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
-      if (!dir) return;
-      e.preventDefault();
-      if (!e.repeat) arrow(dir);
-    });
-  }
-
 
   // ── 4. Header: where you are ──
   const bar = document.querySelector('.bar');
@@ -191,19 +78,6 @@
     if (foot) root.style.setProperty('--foot', `${foot.offsetHeight}px`);
   };
   measureFoot();
-  // Once the footer comes into view the header slides away, and a button takes the visitor
-  // back to the top, where the header comes back.
-  const toTop = document.createElement('button');
-  toTop.type = 'button';
-  toTop.className = 'to-top';
-  toTop.hidden = true;
-  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll up';
-  toTop.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: motion ? 'smooth' : 'instant' });
-    history.replaceState(null, '', location.pathname + location.search);
-  });
-  document.body.append(toTop);
-
   // Questions that open: opening one closes the others in the same list.
   for (const item of $$('details')) {
     item.addEventListener('toggle', () => {
@@ -235,53 +109,13 @@
   }
   const atFoot = () => !!foot && foot.getBoundingClientRect().top < window.innerHeight - 4;
 
-  // ── How it works: the arrow down, and the progress line ──
-  // The line is not even. Each section moves it at its own pace per pixel scrolled: the long
-  // pinned stories quickly, the title screen normally, and the plain sections at the end slowly,
-  // so the end of the page takes up only a short stretch of the line.
   const cue = document.querySelector('[data-cue]');
-  const progress = document.querySelector('[data-progress]');
-  const PACE = { story: 1.3, title: 1, plain: 0.6 };
-  let spans = [], total = 1;
-  function measureProgress() {
-    if (!progress) return;
-    const max = Math.max(1, root.scrollHeight - window.innerHeight);
-    const secs = $$('main > section');
-    const starts = secs.map((s, n) => (n === 0 ? 0 : Math.min(max, window.scrollY + s.getBoundingClientRect().top)));
-    let sum = 0;
-    spans = secs.map((s, n) => {
-      const start = starts[n], end = n + 1 < secs.length ? starts[n + 1] : max;
-      const pace = s.hasAttribute('data-story') ? PACE.story : n === 0 ? PACE.title : PACE.plain;
-      const span = { el: s, start, end, from: sum, weight: Math.max(0, end - start) * pace };
-      sum += span.weight;
-      return span;
-    });
-    total = Math.max(1, sum);
-  }
-  // The page changes height as fonts and elements settle: measure again whenever it does.
-  if (progress && 'ResizeObserver' in window) new ResizeObserver(() => { measureProgress(); drawProgress(); }).observe(document.body);
-  function drawProgress() {
-    if (!progress || !spans.length) return;
-    const y = window.scrollY;
-    let p = 1;
-    for (const span of spans) {
-      if (y < span.end || span === spans[spans.length - 1]) {
-        p = (span.from + clamp((y - span.start) / Math.max(1, span.end - span.start)) * span.weight) / total;
-        break;
-      }
-    }
-    progress.style.setProperty('--p', p.toFixed(4));
-  }
 
   let queued = false;
   function update() {
     queued = false;
-    drawProgress();
     if (cue) cue.classList.toggle('gone', window.scrollY > 40);
     const pin = pinned();
-    // A section arriving brings new words too.
-    const middle = stories.find((s) => { const b = s.el.getBoundingClientRect(); return b.top < window.innerHeight * 0.5 && b.bottom > window.innerHeight * 0.5; }) || null;
-    if (middle !== centred) { centred = middle; textChanged = performance.now(); }
     for (const story of stories) {
       const last = story.steps.length - 1;
       if (!pin) { show(story, story.steps.length, true); continue; }
@@ -297,7 +131,6 @@
     }
     bar.classList.toggle('scrolled', window.scrollY > 8);
     const end = atFoot();
-    toTop.hidden = !end;
     if (rail) rail.classList.toggle('away', end);
     let here = null;
     for (const link of links) if (link.section.getBoundingClientRect().top <= window.innerHeight * 0.4) here = link;
@@ -358,12 +191,11 @@
   window.addEventListener('resize', () => {
     if (sizing) return;
     sizing = true;
-    requestAnimationFrame(() => { sizing = false; fit(); measureFoot(); measureProgress(); update(); });
+    requestAnimationFrame(() => { sizing = false; fit(); measureFoot(); update(); });
   });
   fit();
-  measureProgress();
   update();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); measureFoot(); measureProgress(); update(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); measureFoot(); update(); });
 
   // ── 3. Reveal and count ──
   function count(el) {
