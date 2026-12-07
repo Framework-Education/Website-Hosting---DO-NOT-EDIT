@@ -78,11 +78,29 @@
     if (foot) root.style.setProperty('--foot', `${foot.offsetHeight}px`);
   };
   measureFoot();
-  // Questions that open: opening one closes the others in the same list.
+  // Questions that open: they slide open and shut, and opening one closes the others in its list.
   for (const item of $$('details')) {
-    item.addEventListener('toggle', () => {
-      if (!item.open) return;
-      for (const other of item.parentElement.querySelectorAll(':scope > details[open]')) if (other !== item) other.open = false;
+    const summary = item.querySelector('summary');
+    let run = null;
+    item.classList.toggle('is-open', item.open);
+    item.slide = (open) => {
+      if (open === item.classList.contains('is-open')) return;
+      item.classList.toggle('is-open', open);
+      if (!motion || !item.animate) { item.open = open; return; }
+      if (run) run.cancel();
+      const from = item.offsetHeight;
+      item.open = true;
+      const to = open ? item.offsetHeight : summary.offsetHeight + (item.offsetHeight - item.clientHeight);
+      item.style.overflow = 'hidden';
+      run = item.animate({ height: [`${from}px`, `${to}px`] }, { duration: 280, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+      const mine = run;
+      run.onfinish = () => { if (run !== mine) return; run = null; item.style.overflow = ''; if (!open) item.open = false; };
+    };
+    summary.addEventListener('click', (event) => {
+      event.preventDefault();
+      const open = !item.classList.contains('is-open');
+      if (open) for (const other of item.parentElement.querySelectorAll(':scope > details')) if (other !== item) other.slide(false);
+      item.slide(open);
     });
   }
 
@@ -123,11 +141,11 @@
       const at = atOf(clamp(-box.top / Math.max(1, box.height - window.innerHeight)), story.steps.length);
       const state = Math.min(last, Math.floor(at));
       show(story, at, false);
-      // For these two: which claim is on screen (-1 when the section is not). Each claim then plays
-      // on a clock, at reading speed, however fast the page got there.
+      // For these two: which claim is on screen (-1 when the section is not), and how far through it.
       const shown = box.top < window.innerHeight * 0.5 && box.bottom > window.innerHeight * 0.5 ? state : -1;
-      if (story.el.id === 'ask') askScroll(shown);
-      if (story.el.id === 'tutor-section') tutor.scroll(shown);
+      const through = clamp(at - state);
+      if (story.el.id === 'ask') askScroll(shown, through);
+      if (story.el.id === 'tutor-section') tutor.scroll(shown, through);
     }
     bar.classList.toggle('scrolled', window.scrollY > 8);
     const end = atFoot();
@@ -395,14 +413,17 @@
   }
   buttons.forEach((button, n) => button.addEventListener('click', () => { chosen = true; play(n); }));
 
-  // Reaching a claim plays its question: typed out at speaking pace, then the answer.
-  // Tying it to the scroll made it flash past, so the scroll only says which one.
-  askScroll = (state) => {
-    if (state === claim) return;
-    claim = state;
-    chosen = false;
-    if (state < 0) { stop(); return; }
-    play(state);
+  // While the section is pinned the scroll plays each claim's question: it is typed over the first
+  // half of the claim, then the answer arrives. Scrolling back untypes it.
+  askScroll = (state, through) => {
+    if (state !== claim) { claim = state; chosen = false; stop(); }
+    if (state < 0 || chosen) return;
+    const text = buttons[state].textContent, done = !motion || through >= 0.58;
+    press(state);
+    if (filled !== state) fill(state);
+    heard.textContent = done ? text : text.slice(0, Math.round(text.length * clamp((through - 0.06) / 0.44)));
+    voice.classList.toggle('listening', !done);
+    voice.classList.toggle('answered', done);
   };
   // Standing still: the first question with its answer, as the page is written.
   function askRest() {

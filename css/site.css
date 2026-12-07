@@ -152,6 +152,7 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
 .hero { padding-block: clamp(32px, 6vh, 80px) clamp(40px, 8vh, 96px); text-align: center; }
 .hero--screen::before, .closing::before { content: ""; position: absolute; inset: -8% -6%; z-index: -1; pointer-events: none;
   background: radial-gradient(72% 56% at 50% 44%, var(--page) 0 32%, color-mix(in srgb, var(--page) 62%, transparent) 68%, transparent 100%); }
+.closing::before { top: 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%); mask-image: linear-gradient(to bottom, transparent, #000 30%); }
 .hero--screen { position: relative; display: grid; align-content: center; min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); padding-block: clamp(24px, 4vh, 56px) 0; }
 .hero--screen > .grid { row-gap: clamp(28px, 6vh, 72px); }
 .hero--screen .numbers { grid-column: 1 / -1; padding-block: 0; }
@@ -167,7 +168,29 @@ html[data-theme="dark"] .switch-box input:checked { background: #8f7ae6; }
 .summary li { display: flex; flex-direction: column; padding: clamp(18px, 1.8vw, 28px); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); }
 .summary p { margin-top: 10px; color: var(--muted); }
 .actions.wide { grid-column: 1 / -1; }
-.mission h2 { max-width: 24em; margin-inline: auto; }
+.mission h2 { max-width: 20em; margin-inline: auto; }
+.wide-head .eyebrow { margin-bottom: clamp(10px, 1.6vh, 16px); }
+/* Home: the app in a frame, the parts numbered, and privacy as its own block. */
+.summary { counter-reset: part; }
+.summary li::before { counter-increment: part; content: "0" counter(part); margin-bottom: clamp(14px, 2vh, 22px); font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .08em; color: var(--gold); }
+.summary li { transition: border-color .25s ease, transform .25s var(--ease); }
+.summary li:hover { border-color: var(--control); transform: translateY(-2px); }
+.showcase-frame { grid-column: 2 / -2; margin-top: clamp(28px, 5vh, 56px); padding: clamp(10px, 1.4vw, 20px); display: grid; justify-items: center; border: 1px solid var(--hairline); border-radius: calc(var(--radius) + 8px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 80%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)); box-shadow: 0 0 120px color-mix(in srgb, var(--brand) 10%, transparent); }
+html[data-theme="dark"] .showcase-frame { box-shadow: 0 0 140px rgba(130, 102, 212, .22); }
+.stage--still { height: 500px; }
+.showcase-note { grid-column: 1 / -1; text-align: center; margin-top: 14px; }
+.privacy-body { grid-column: 2 / -2; display: grid; gap: clamp(14px, 1.6vw, 24px); margin-top: clamp(28px, 5vh, 56px); }
+.privacy-body .rules + .standards { margin-top: 0; }
+@media (max-width: 900px) { .showcase-frame, .privacy-body { grid-column: 1 / -1; } }
+/* How it works: the rules and the standards take turns in the same place while the section is pinned. */
+.swap { display: grid; width: 100%; } .swap > * { grid-area: 1 / 1; align-self: center; }
+.swap .rules + .standards { margin-top: 0; }
+html:not(.motion) .swap { gap: 24px; } html:not(.motion) .swap > * { grid-area: auto; }
+html:not(.motion) .swap .appear.off { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 900px) { .swap { gap: 24px; } .swap > * { grid-area: auto; } .swap .appear.off { opacity: 1; transform: none; pointer-events: auto; } }
+/* The three smaller jobs slide in from the side as the page is scrolled. */
+.b-card.appear.off { transform: translateX(40px); }
 @media (max-width: 1100px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .summary { grid-template-columns: minmax(0, 1fr); } }
 
@@ -538,11 +561,11 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 
 /* Standards */
 .standards { width: 100%; padding: clamp(20px, 2vw, 32px); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); text-align: left; }
-.standards > p { margin-top: 8px; max-width: 48em; color: var(--muted); }
+.standards > p { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline); max-width: 48em; color: var(--muted); }
 .rules + .standards { margin-top: clamp(14px, 1.6vw, 24px); }
 .standards > * + ul { margin-top: 16px; }
 .standards ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 48px); }
-.standards li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--hairline); }
+.standards li { display: grid; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--hairline); }
 .standards b { font-weight: 600; }
 .standards span { grid-column: 1; font-size: var(--t-meta); color: var(--muted); }
 .standards em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: var(--t-meta); font-weight: 600; color: var(--gold); white-space: nowrap; }
@@ -554,6 +577,8 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; flex: none; font: 400 var(--t-lead)/1.2 var(--sans); color: var(--muted); }
 .faq details[open] summary::after { content: "–"; }
+.js .faq details:not(.is-open) summary::after { content: "+"; }
+.faq summary:hover::after { color: var(--text); }
 .faq details p { padding: 0 40px 20px 0; color: var(--muted); }
 
 /* ── Title screens and the pitch ─────────────────── */
@@ -567,16 +592,17 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 
 .pitch-sec { padding-block: clamp(44px, 7vh, 88px); border-top: 1px solid var(--hairline); }
 .pitch-sec .grid { row-gap: clamp(18px, 3vh, 32px); }
-.pitch-head { grid-column: 1 / span 5; align-self: start; }
+.pitch-head { grid-column: 1 / span 4; align-self: start; }
 /* Most of the case is a column of prose; the table and the rule cards take the full width. */
-.pitch-body { grid-column: 7 / -1; max-width: 46em; display: grid; gap: clamp(12px, 1.6vh, 20px); }
+.pitch-body { grid-column: 6 / -1; max-width: 46em; display: grid; gap: clamp(12px, 1.6vh, 20px); }
 .pitch-body--wide { grid-column: 5 / -1; max-width: none; justify-items: start; }
 .pitch-body--wide .compare, .pitch-body--wide .rules, .pitch-body--wide .standards { margin-top: clamp(6px, 1vh, 12px); }
 .pitch-body .faq { width: 100%; }
-@media (min-width: 1101px) { .pitch-head { position: sticky; top: 100px; } }
 .pitch-num { font: 600 var(--t-meta)/1 var(--sans); letter-spacing: .14em; color: var(--gold); margin-bottom: clamp(10px, 1.6vh, 18px); font-variant-numeric: tabular-nums; }
 .pitch-body p { color: var(--muted); }
 .pitch-first { font-size: var(--t-lead); line-height: 1.45; color: var(--text) !important; }
+.pitch-list + .pitch-first { margin-top: clamp(10px, 1.6vh, 18px); }
+.pitch-body .standards { margin-top: 0; }
 .pitch-list { display: grid; gap: clamp(10px, 1.4vh, 16px); }
 .pitch-list li { padding-left: 18px; border-left: 2px solid var(--hairline); color: var(--muted); }
 .pitch-list li b { font-weight: 600; color: var(--text); }
@@ -608,6 +634,7 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 /* The footer is kept short (each list in two columns) so it fits under the contact page on one screen. */
 .foot { background: var(--surface); border-top: 1px solid var(--hairline); padding-block: 28px 32px; }
 .foot .grid { row-gap: 24px; align-items: start; }
+.foot-legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding-top: 18px; border-top: 1px solid var(--hairline); font-size: var(--t-meta); color: var(--muted); }
 .foot-brand { grid-column: 1 / span 4; display: grid; gap: 12px; justify-items: start; }
 .foot-brand .meta { max-width: 30em; }
 .foot-links { grid-column: 9 / span 4; display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 28px; justify-items: start; align-content: start; font-size: var(--t-meta); }

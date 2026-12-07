@@ -32,7 +32,7 @@ There is no build step and there are no outside libraries. What is in the files 
 - Every number, name and grade on the page is made up. Keep it that way: no real students, no real teachers' names, no school email addresses.
 - Only describe what the prototype really does. If something is not built yet, say so on the page (see the Attendance card).
 - Animation can be off: when a device asks for reduced motion, or when a visitor unticks "Show animation". Then nothing is pinned and nothing moves, and every section shows its finished state. Check that still reads well after a change.
-- Check the page at Chromebook size (1366 × 768) and at phone width before merging.
+- Check the page at a small laptop size (1366 × 768) and at phone width before merging.
 
 ## Publishing
 
