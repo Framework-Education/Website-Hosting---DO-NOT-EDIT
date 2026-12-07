@@ -616,12 +616,10 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 .foot-links a { color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
 .foot-links a:hover { color: var(--text); text-decoration: underline; }
 
-/* ── At the footer: an arrow up, drawn like the arrow down on How it works ─────── */
-/* It sits at the top centre, just under the header. */
 @media (max-width: 900px) { .rules { grid-template-columns: minmax(0, 1fr); } }
 @keyframes rise { from { opacity: 0; } }
 
-/* ── How it works: the arrow down, and the progress line ─────── */
+/* ── How it works: the arrow down ─────── */
 /* The arrow sits at the foot of the title screen and goes once the page starts to move. */
 .scroll-cue { position: absolute; left: 50%; bottom: clamp(16px, 4vh, 40px); translate: -50% 0; display: grid; justify-items: center; gap: 6px; color: var(--muted); font-size: var(--t-meta); font-weight: 500; text-decoration: none; transition: opacity .3s ease; }
 .scroll-cue svg { width: 28px; height: 28px; padding: 6px; box-sizing: content-box; border: 1px solid var(--control); border-radius: 999px; color: var(--text); background: var(--page); }
@@ -629,9 +627,6 @@ html[data-theme="dark"] .voice .asks button[aria-pressed="true"] { background: #
 .motion .scroll-cue svg { animation: cue 1.8s var(--ease) infinite; }
 @keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 .scroll-cue.gone { opacity: 0; pointer-events: none; }
-/* The bar along the bottom of the window, filling from left to right. It does not follow the
-   page's length evenly: the long pinned stories move it faster and the plain sections at the
-   end move it slower (js/site.js). It replaces the browser's own scrollbar on this page. */
 
 /* ── Narrow screens: everything stacked ──────────── */
 @media (max-width: 900px) {
